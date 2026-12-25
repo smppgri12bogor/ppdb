@@ -815,6 +815,28 @@
                   <tbody id="accounts-tbody" class="divide-y divide-line"></tbody>
                 </table>
               </div>
+
+              <!-- Manajemen Kode Akses Orang Tua per Pendaftar -->
+              <div class="pt-4 border-t border-line space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-display font-bold text-sm">Kode Akses Akun Orang Tua (Per Calon Siswa)</h4>
+                    <p class="text-[11px] text-ink-muted">Orang tua dapat masuk menggunakan Kode Ortu, NISN, atau No. Pendaftaran.</p>
+                  </div>
+                  <input id="ortu-code-search" oninput="renderParentCodesTable()" placeholder="Cari siswa / NISN..." class="app-input max-w-xs text-xs py-1.5" />
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-sm text-left">
+                    <thead class="bg-surface-alt text-xs uppercase text-ink-muted border-b border-line">
+                      <tr>
+                        <th class="p-2.5">Calon Siswa</th><th class="p-2.5">NISN / No. Daftar</th>
+                        <th class="p-2.5">Kode Ortu</th><th class="p-2.5 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="parent-codes-tbody" class="divide-y divide-line"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -826,9 +848,15 @@
               <h2 class="font-display font-bold text-lg">Portal Informasi Orang Tua</h2>
               <p class="text-xs text-ink-muted" id="ortu-student-subtitle">Status pendaftaran, rekap Dapodik, tagihan & jadwal PPDB</p>
             </div>
-            <button onclick="printOrtuSummary()" class="btn-primary px-3.5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[18px]">print</span> Cetak Ringkasan A4
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="ortu-student-selector" onchange="onSelectOrtuStudent(this.value)" class="app-input w-auto text-xs py-2 hidden"></select>
+              <button onclick="copyOrtuAccessInfo()" class="btn-soft px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">content_copy</span> Salin Kode Ortu
+              </button>
+              <button onclick="printOrtuSummary()" class="btn-primary px-3.5 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">print</span> Cetak Ringkasan A4
+              </button>
+            </div>
           </div>
           <div id="portal-ortu-body" class="space-y-5"></div>
         </section>
@@ -1184,15 +1212,17 @@
           state.students = Array.isArray(parsed.students) ? parsed.students : [...DEMO_STUDENTS];
           state.payments = Array.isArray(parsed.payments) ? parsed.payments : [...DEMO_PAYMENTS];
           state.accounts = Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-          state.parentNotes = Array.isArray(parsed.parentNotes) ? parsed.parentNotes : [];
-        } else {
-          state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-          state.students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
-          state.payments = JSON.parse(JSON.stringify(DEMO_PAYMENTS));
-          state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-          state.parentNotes = [];
-          saveState();
-        }
+      state.parentNotes = Array.isArray(parsed.parentNotes) ? parsed.parentNotes : [];
+      state.parentDocs = (parsed.parentDocs && typeof parsed.parentDocs === 'object') ? parsed.parentDocs : {};
+    } else {
+      state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      state.students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+      state.payments = JSON.parse(JSON.stringify(DEMO_PAYMENTS));
+      state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      state.parentNotes = [];
+      state.parentDocs = {};
+      saveState();
+    }
       } catch (e) {
         console.error(e);
       }
@@ -1905,15 +1935,16 @@
         activeSession = { role: matchedAcc.role, name: matchedAcc.name, code: matchedAcc.code, studentId: null };
       } else {
         const matchedStudent = state.students.find(s =>
-          String(s.nisn || '').trim().toUpperCase() === codeUpper ||
-          String(s.id || '').trim().toUpperCase() === codeUpper
-        );
-        if (!matchedStudent) {
-          setCodeFeedback('Kode akses, NISN, atau No. Pendaftaran tidak ditemukan.', true);
-          return;
-        }
-        activeSession = { role: 'orang_tua', name: `Orang Tua — ${matchedStudent.nama}`, code: rawInput, studentId: matchedStudent.id };
+        String(s.parentCode || '').trim().toUpperCase() === codeUpper ||
+        String(s.nisn || '').trim().toUpperCase() === codeUpper ||
+        String(s.id || '').trim().toUpperCase() === codeUpper
+      );
+      if (!matchedStudent) {
+        setCodeFeedback('Kode akses, NISN, atau No. Pendaftaran tidak ditemukan.', true);
+        return;
       }
+      activeSession = { role: 'orang_tua', name: `Orang Tua — ${matchedStudent.nama}`, code: rawInput, studentId: matchedStudent.id };
+    }
 
       localStorage.setItem(SESSION_KEY, JSON.stringify(activeSession));
       document.getElementById('access-code-feedback').classList.add('hidden');
@@ -2057,27 +2088,109 @@
           </td>
         </tr>
       `).join('');
+      renderParentCodesTable();
+    }
+
+    function getParentAccessCode(student) {
+      return student.parentCode || `ORTU-${String(student.nisn || student.id).slice(-6)}`;
+    }
+
+    function renderParentCodesTable() {
+      const tbody = document.getElementById('parent-codes-tbody');
+      if (!tbody) return;
+      const q = (document.getElementById('ortu-code-search')?.value || '').trim().toLowerCase();
+      const rows = state.students.filter(s => !q || [s.nama, s.nisn, s.id, getParentAccessCode(s)].join(' ').toLowerCase().includes(q));
+      tbody.innerHTML = rows.map(s => {
+        const code = getParentAccessCode(s);
+        return `
+          <tr class="hover:bg-surface-alt/50">
+            <td class="p-2.5 font-semibold text-xs">${s.nama}</td>
+            <td class="p-2.5 font-mono text-xs">${s.nisn || '-'} / ${s.id}</td>
+            <td class="p-2.5 font-mono text-xs text-primary font-semibold">${code}</td>
+            <td class="p-2.5 text-right whitespace-nowrap">
+              <button onclick="copyAccountCode('${code}')" title="Salin Kode Ortu" class="p-1.5 rounded-app-sm hover:bg-surface-alt text-primary"><span class="material-symbols-outlined text-[17px]">content_copy</span></button>
+              <button onclick="regenerateParentCode('${s.id}')" title="Acak Kode Ortu" class="p-1.5 rounded-app-sm hover:bg-surface-alt text-amber-600"><span class="material-symbols-outlined text-[17px]">refresh</span></button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="4" class="p-4 text-center text-ink-muted text-xs">Tidak ada data siswa.</td></tr>`;
+    }
+
+    function regenerateParentCode(studentId) {
+      const s = state.students.find(x => x.id === studentId);
+      if (!s) return;
+      s.parentCode = `ORTU-${Math.floor(100000 + Math.random() * 900000)}`;
+      saveState();
+      renderParentCodesTable();
+      showToast(`Kode orang tua untuk ${s.nama} diperbarui: ${s.parentCode}`);
     }
 
     // =========================================================
     // 8C. PORTAL ORANG TUA
     // =========================================================
+    const PARENT_DOC_CHECKLIST = [
+      'Fotokopi Kartu Keluarga (KK)',
+      'Fotokopi Akta Kelahiran',
+      'Surat Keterangan Lulus / Rapor Terakhir',
+      'Pas Foto 3x4 (2 Lembar)',
+      'Bukti KIP / PKH / Prestasi / Zonasi (jika ada)'
+    ];
+
+    let selectedOrtuStudentId = null;
+
     function getOrtuStudent() {
-      if (activeSession?.studentId) return state.students.find(s => s.id === activeSession.studentId) || state.students[0] || null;
+      if (activeSession?.role === 'orang_tua' && activeSession?.studentId) {
+        return state.students.find(s => s.id === activeSession.studentId) || state.students[0] || null;
+      }
+      if (selectedOrtuStudentId) {
+        const found = state.students.find(s => s.id === selectedOrtuStudentId);
+        if (found) return found;
+      }
       return state.students[0] || null;
+    }
+
+    function onSelectOrtuStudent(studentId) {
+      selectedOrtuStudentId = studentId;
+      renderPortalOrtu();
+    }
+
+    function copyOrtuAccessInfo() {
+      const s = getOrtuStudent();
+      if (!s) return;
+      const code = getParentAccessCode(s);
+      copyAccountCode(code);
     }
 
     function renderPortalOrtu() {
       const s = getOrtuStudent();
       const wrap = document.getElementById('portal-ortu-body');
-      if (!s) { wrap.innerHTML = `<div class="app-card p-6 text-center text-ink-muted">Data siswa belum tersedia.</div>`; return; }
+      const selector = document.getElementById('ortu-student-selector');
+      if (!s) {
+        if (selector) selector.classList.add('hidden');
+        wrap.innerHTML = `<div class="app-card p-6 text-center text-ink-muted">Data siswa belum tersedia.</div>`;
+        return;
+      }
 
-      document.getElementById('ortu-student-subtitle').textContent = `${s.nama} • No. Daftar: ${s.id} • NISN: ${s.nisn || '-'}`;
+      if (selector) {
+        const isStaff = activeSession?.role && activeSession.role !== 'orang_tua';
+        selector.classList.toggle('hidden', !isStaff || state.students.length === 0);
+        if (isStaff) {
+          selector.innerHTML = state.students.map(st =>
+            `<option value="${st.id}" ${st.id === s.id ? 'selected' : ''}>${st.nama} (${st.nisn || st.id})</option>`
+          ).join('');
+        }
+      }
+
+      const ortuCode = getParentAccessCode(s);
+      document.getElementById('ortu-student-subtitle').textContent = `${s.nama} • No. Daftar: ${s.id} • NISN: ${s.nisn || '-'} • Kode Ortu: ${ortuCode}`;
+      const fees = state.settings.fees || [];
       const totalTagihan = getTotalTagihan();
       const paidList = state.payments.filter(p => p.studentId === s.id);
       const totalPaid = paidList.reduce((acc, p) => acc + Number(p.amount || 0), 0);
       const sisa = Math.max(0, totalTagihan - totalPaid);
       const notes = state.parentNotes.filter(n => n.studentId === s.id);
+      const checkedDocs = state.parentDocs[s.id] || [];
+      const docPct = Math.round((checkedDocs.length / PARENT_DOC_CHECKLIST.length) * 100);
 
       wrap.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -2107,6 +2220,7 @@
               <span class="text-ink-muted">Asal Sekolah</span><span class="text-right">${s.asal_sekolah}</span>
               <span class="text-ink-muted">Ayah / Ibu</span><span class="text-right">${s.ayah_nama} / ${s.ibu_nama}</span>
               <span class="text-ink-muted">Alamat</span><span class="text-right">${s.alamat}, ${s.kecamatan}</span>
+              <span class="text-ink-muted">Kode Akses Ortu</span><span class="font-mono font-semibold text-primary text-right">${ortuCode}</span>
             </div>
           </div>
           <div class="app-card p-5 space-y-3 text-sm">
@@ -2114,10 +2228,40 @@
             <ul class="text-xs space-y-1.5 text-ink-muted list-disc pl-4">
               <li>Verifikasi berkas & NISN oleh Panitia PPDB TA ${state.settings.tahun_ajaran}.</li>
               <li>Pelunasan administrasi/daftar ulang di bagian Bendahara atau cetak bukti pembayaran.</li>
-              <li>Kontak Sekolah: <strong>${state.settings.telepon}</strong> • Panitia: <strong>${state.settings.panitia}</strong></li>
+              <li>Kontak Sekolah: <strong>${state.settings.telepon}</strong> • Email: <strong>${state.settings.email}</strong> • Panitia: <strong>${state.settings.panitia}</strong></li>
+              <li>Alamat: <strong>${state.settings.alamat}</strong></li>
             </ul>
             <div class="p-3 rounded-app-sm bg-primary-soft text-primary text-xs font-medium">
               Pengumuman: Simpan bukti kwitansi/struk pembayaran dan bawa fotokopi KK/Akta saat daftar ulang.
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="app-card p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-line pb-2">
+              <h3 class="font-display font-bold text-base">Checklist Kelengkapan Berkas</h3>
+              <span class="text-xs font-semibold text-primary">${checkedDocs.length}/${PARENT_DOC_CHECKLIST.length} (${docPct}%)</span>
+            </div>
+            <div class="space-y-2">
+              ${PARENT_DOC_CHECKLIST.map((doc, idx) => {
+                const isChecked = checkedDocs.includes(idx);
+                return `
+                  <label class="flex items-center gap-2.5 p-2 rounded-app-sm bg-surface-alt border border-line text-xs cursor-pointer">
+                    <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleParentDoc('${s.id}', ${idx})" class="rounded border-line text-primary" />
+                    <span class="${isChecked ? 'line-through text-ink-muted' : 'font-medium'}">${doc}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="app-card p-5 space-y-3">
+            <h3 class="font-display font-bold text-base border-b border-line pb-2">Rincian Item Biaya & FAQ Singkat</h3>
+            <div class="space-y-1.5 text-xs">
+              ${fees.map(f => `<div class="flex justify-between p-2 rounded-app-sm bg-surface-alt"><span>${f.name}</span><strong>${formatRp(f.amount)}</strong></div>`).join('') || `<div class="text-ink-muted">Belum ada item biaya.</div>`}
+            </div>
+            <div class="pt-2 space-y-1.5 text-xs text-ink-muted border-t border-line">
+              <div><strong class="text-ink">FAQ:</strong> Bagaimana jika NISN belum muncul? Gunakan No. Pendaftaran atau hubungi panitia.</div>
+              <div><strong class="text-ink">Pembayaran:</strong> Cicilan diperbolehkan sesuai kebijakan bendahara; struk tersimpan di riwayat.</div>
             </div>
           </div>
         </div>
@@ -2164,6 +2308,15 @@
           </div>
         </div>
       `;
+    }
+
+    function toggleParentDoc(studentId, docIdx) {
+      const current = new Set(state.parentDocs[studentId] || []);
+      if (current.has(docIdx)) current.delete(docIdx);
+      else current.add(docIdx);
+      state.parentDocs[studentId] = Array.from(current);
+      saveState();
+      renderPortalOrtu();
     }
 
     function submitParentNote(studentId) {
@@ -2269,6 +2422,7 @@
             state = parsed;
             if (!Array.isArray(state.accounts) || !state.accounts.length) state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
             if (!Array.isArray(state.parentNotes)) state.parentNotes = [];
+            if (!state.parentDocs || typeof state.parentDocs !== 'object') state.parentDocs = {};
             saveState(); applyThemeSettings(); applySessionGate();
             showToast('Data berhasil direstore dari JSON!');
           }
