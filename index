@@ -1217,6 +1217,35 @@
   <div id="print-area"></div>
 
   <script>
+
+
+
+
+/**
+ * KONEKSI
+ */
+
+
+
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxcxTBCzj2PpOHlgbd8TVNQIFPVCcPO3NRuFdjbnOa19ESterWbfFq-4GLsDEfpn6Ug/exec';
+
+// Ambil semua data
+async function loadFromCloud() {
+  const res = await fetch(`${GAS_URL}?action=getAll`);
+  return await res.json();
+}
+
+// Simpan satu pendaftar (pakai text/plain agar tidak terkena CORS preflight)
+async function saveToCloud(action, data) {
+  const res = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, data })
+  });
+  return await res.json();
+}
+
+
     // =========================================================
     // 1. STATE & KONFIGURASI DEFAULT
     // =========================================================
