@@ -686,6 +686,8 @@
       parentNotes: []
     };
 
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxcxTBCzj2PpOHlgbd8TVNQIFPVCcPO3NRuFdjbnOa19ESterWbfFq-4GLsDEfpn6Ug/exec';
+
     let activeSession = null;
     let charts = {};
 
@@ -762,12 +764,14 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+          if (!state.settings.gas_url) state.settings.gas_url = DEFAULT_GAS_URL;
           state.students = Array.isArray(parsed.students) ? parsed.students : [...DEMO_STUDENTS];
           state.payments = Array.isArray(parsed.payments) ? parsed.payments : [...DEMO_PAYMENTS];
           state.accounts = Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
           state.parentNotes = Array.isArray(parsed.parentNotes) ? parsed.parentNotes : [];
         } else {
           state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+          state.settings.gas_url = DEFAULT_GAS_URL;
           state.students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
           state.payments = JSON.parse(JSON.stringify(DEMO_PAYMENTS));
           state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
