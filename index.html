@@ -172,7 +172,8 @@
     </div>
   </div>
 
-  <!-- Mobile Backdrop -->
+  <!-- ... existing code ... -->
+  <!-- Mobile Backdrop Drawer -->
   <div id="mobile-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
 
   <!-- 0. HALAMAN TUNGGAL "MASUKKAN KODE" (SEMUA AKUN TERMASUK ORANG TUA) -->
@@ -210,55 +211,28 @@
 
       <div class="pt-3 border-t border-line text-[11px] text-ink-muted text-center space-y-1">
         <div>Gunakan kode akun petugas atau NISN / No. Pendaftaran calon siswa.</div>
-        <div class="font-mono text-[10px] opacity-80">Demo: SUP-2027 • PAN-2027 • BEN-2027 • 0091234561</div>
+        <div class="font-mono text-[10px] opacity-80">Default: SUP-2027 • PAN-2027 • BEN-2027 • 0123456789</div>
       </div>
     </div>
   </section>
 
-  <!-- APP SHELL -->
   <div id="app-shell" class="flex min-h-screen hidden">
     <!-- SIDEBAR -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen z-50 bg-surface border-r border-line flex flex-col -translate-x-full lg:translate-x-0">
-      <div class="p-4 border-b border-line flex items-center gap-3 shrink-0">
-        <div id="sidebar-logo-wrap" class="w-10 h-10 rounded-app-sm bg-primary text-white flex items-center justify-center font-display font-bold text-lg shrink-0 overflow-hidden">
-          <span>P</span>
-        </div>
-        <div id="sidebar-brand-text" class="min-w-0">
-          <div class="font-display font-bold text-sm truncate" id="sidebar-school-name">SMK Nusantara</div>
-          <div class="text-[11px] text-ink-muted truncate" id="sidebar-ta">PPDB 2026/2027</div>
-        </div>
-      </div>
-
-      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-        <button data-page="dashboard" onclick="navigateTo('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
-          <span class="material-symbols-outlined text-[21px]">dashboard</span>
-          <span class="nav-label">Dashboard & Statistik</span>
-        </button>
-        <button data-page="formulir" onclick="navigateTo('formulir')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
-          <span class="material-symbols-outlined text-[21px]">edit_document</span>
-          <span class="nav-label">Formulir Pendaftaran</span>
-        </button>
-        <button data-page="pendaftar" onclick="navigateTo('pendaftar')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
-          <span class="material-symbols-outlined text-[21px]">groups</span>
-          <span class="nav-label">Data Pendaftar & Export</span>
-        </button>
-        <button data-page="pembayaran" onclick="navigateTo('pembayaran')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
-          <span class="material-symbols-outlined text-[21px]">receipt_long</span>
-          <span class="nav-label">Pembayaran & Struk</span>
-        </button>
-        <button data-page="rekap" onclick="navigateTo('rekap')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
+<!-- ... existing code ... -->
+        <button data-page="rekap" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">analytics</span>
           <span class="nav-label">Rekap & Laporan</span>
         </button>
-        <button data-page="akun" onclick="navigateTo('akun')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
+        <button data-page="akun" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">manage_accounts</span>
           <span class="nav-label">Data Akun</span>
         </button>
-        <button data-page="portal_ortu" onclick="navigateTo('portal_ortu')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
+        <button data-page="portal_ortu" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">family_restroom</span>
           <span class="nav-label">Portal Orang Tua</span>
         </button>
-        <button data-page="pengaturan" onclick="navigateTo('pengaturan')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
+        <button data-page="pengaturan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">settings</span>
           <span class="nav-label">Pengaturan Lengkap</span>
         </button>
@@ -275,206 +249,7 @@
           <span class="sidebar-footer-text">Keluar / Ganti Kode</span>
         </button>
         <button onclick="toggleSidebarCollapse()" class="hidden lg:flex w-full items-center justify-center gap-2 py-2 px-3 rounded-app-sm bg-surface-alt hover:bg-primary-soft hover:text-primary text-xs font-medium text-ink-muted transition-all">
-          <span class="material-symbols-outlined text-[18px]">left_panel_close</span>
-          <span class="sidebar-footer-text">Ciutkan Sidebar</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- TOPBAR -->
-      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur border-b border-line px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button onclick="toggleMobileDrawer(true)" class="lg:hidden p-2 rounded-app-sm hover:bg-surface-alt text-ink">
-            <span class="material-symbols-outlined text-[22px]">menu</span>
-          </button>
-          <div class="min-w-0">
-            <h1 id="page-title" class="font-display font-bold text-base sm:text-lg truncate">Dashboard & Statistik</h1>
-            <p class="text-[11px] text-ink-muted truncate hidden sm:block">Standar Dapodik 2027 • Siap GitHub Pages + Apps Script</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="toggleDarkMode()" title="Mode Gelap/Terang" class="p-2 rounded-app-sm border border-line hover:bg-surface-alt text-ink">
-            <span class="material-symbols-outlined text-[20px]" id="dark-mode-icon">dark_mode</span>
-          </button>
-        </div>
-      </header>
-
-      <main class="flex-1 p-4 sm:p-6 space-y-5 max-w-full overflow-x-hidden">
-        <!-- 1. PAGE: DASHBOARD -->
-        <section id="page-dashboard" class="app-page hidden space-y-5">
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="dashboard-kpis"></div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="app-card p-4 sm:p-5">
-              <h3 class="font-display font-bold text-sm sm:text-base mb-3">Distribusi Jalur Pendaftaran</h3>
-              <div class="h-60"><canvas id="chart-jalur"></canvas></div>
-            </div>
-            <div class="app-card p-4 sm:p-5">
-              <h3 class="font-display font-bold text-sm sm:text-base mb-3">Status Verifikasi</h3>
-              <div class="h-60"><canvas id="chart-status"></canvas></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 2. PAGE: FORMULIR PENDAFTARAN (A-E DAPODIK 2027) -->
-        <section id="page-formulir" class="app-page hidden space-y-5">
-          <div class="app-card p-4 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 mb-4">
-              <div>
-                <h2 class="font-display font-bold text-lg" id="student-form-title">Formulir Pendaftaran Baru</h2>
-                <p class="text-xs text-ink-muted">Isi data sesuai standar Dapodik 2027 (Bagian A–E)</p>
-              </div>
-              <button type="button" onclick="resetStudentForm()" class="btn-outline px-3 py-1.5 text-xs">Reset Form</button>
-            </div>
-            <form id="student-form" onsubmit="event.preventDefault(); saveStudentForm();" class="space-y-5">
-              <input type="hidden" id="sf-id" />
-              <!-- A. Identitas -->
-              <div class="space-y-3">
-                <h4 class="font-semibold text-xs uppercase tracking-wider text-primary">A. Identitas Peserta Didik</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div><label class="text-xs text-ink-muted">Nama Lengkap *</label><input id="sf-nama" required class="app-input mt-1" /></div>
-                  <div><label class="text-xs text-ink-muted">Jenis Kelamin</label><select id="sf-jk" class="app-input mt-1"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
-                  <div><label class="text-xs text-ink-muted">NISN *</label><input id="sf-nisn" required class="app-input mt-1 font-mono" placeholder="10 digit" /></div>
-                  <div><label class="text-xs text-ink-muted">NIK</label><input id="sf-nik" class="app-input mt-1 font-mono" placeholder="16 digit" /></div>
-                  <div><label class="text-xs text-ink-muted">Tempat Lahir</label><input id="sf-tempat-lahir" class="app-input mt-1" /></div>
-                  <div><label class="text-xs text-ink-muted">Tanggal Lahir</label><input id="sf-tanggal-lahir" type="date" class="app-input mt-1" /></div>
-                </div>
-              </div>
-              <!-- B. Orang Tua -->
-              <div class="space-y-3">
-                <h4 class="font-semibold text-xs uppercase tracking-wider text-primary">B. Data Orang Tua / Wali</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div><label class="text-xs text-ink-muted">Nama Ayah</label><input id="sf-ayah" class="app-input mt-1" /></div>
-                  <div><label class="text-xs text-ink-muted">Nama Ibu</label><input id="sf-ibu" class="app-input mt-1" /></div>
-                  <div><label class="text-xs text-ink-muted">No. HP / WhatsApp</label><input id="sf-hp" class="app-input mt-1" /></div>
-                </div>
-              </div>
-              <!-- C. Alamat -->
-              <div class="space-y-3">
-                <h4 class="font-semibold text-xs uppercase tracking-wider text-primary">C. Alamat & Domisili</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div class="sm:col-span-2"><label class="text-xs text-ink-muted">Alamat Lengkap</label><input id="sf-alamat" class="app-input mt-1" /></div>
-                  <div><label class="text-xs text-ink-muted">Kecamatan</label><input id="sf-kecamatan" class="app-input mt-1" /></div>
-                </div>
-              </div>
-              <!-- D & E. Asal Sekolah & Pendaftaran -->
-              <div class="space-y-3">
-                <h4 class="font-semibold text-xs uppercase tracking-wider text-primary">D & E. Asal Sekolah & Jalur Pendaftaran</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div><label class="text-xs text-ink-muted">Asal Sekolah</label><input id="sf-asal" class="app-input mt-1" /></div>
-                  <div><label class="text-xs text-ink-muted">Jalur</label><select id="sf-jalur" class="app-input mt-1"><option>Zonasi</option><option>Prestasi</option><option>Afirmasi</option><option>Perpindahan</option></select></div>
-                  <div><label class="text-xs text-ink-muted">Gelombang</label><select id="sf-gelombang" class="app-input mt-1"><option>Gelombang 1</option><option>Gelombang 2</option></select></div>
-                  <div><label class="text-xs text-ink-muted">Status Verifikasi</label><select id="sf-status" class="app-input mt-1"><option>Menunggu</option><option>Terverifikasi</option><option>Diterima</option><option>Ditolak</option></select></div>
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-2 pt-3 border-t border-line">
-                <button type="submit" class="btn-primary px-5 py-2.5 text-sm inline-flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[18px]">save</span> Simpan Pendaftar
-                </button>
-              </div>
-            </form>
-          </div>
-        </section>
-
-        <!-- 3. PAGE: DATA PENDAFTAR & EXPORT DAPODIK -->
-        <section id="page-pendaftar" class="app-page hidden space-y-4">
-          <div class="app-card p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
-              <input id="search-student" oninput="renderStudentsTable()" placeholder="Cari nama, NISN, atau No. Daftar..." class="app-input max-w-xs" />
-              <select id="filter-status" onchange="renderStudentsTable()" class="app-input max-w-[160px]">
-                <option value="">Semua Status</option>
-                <option value="Menunggu">Menunggu</option>
-                <option value="Terverifikasi">Terverifikasi</option>
-                <option value="Diterima">Diterima</option>
-                <option value="Ditolak">Ditolak</option>
-              </select>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="exportDapodikExcel()" class="btn-primary px-3.5 py-2 text-xs inline-flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[18px]">download</span> Export Excel Dapodik
-              </button>
-            </div>
-          </div>
-
-          <div class="app-card overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-surface-alt text-xs uppercase text-ink-muted border-b border-line">
-                  <tr>
-                    <th class="p-3">No. Daftar</th>
-                    <th class="p-3">Nama / NISN</th>
-                    <th class="p-3">Jalur</th>
-                    <th class="p-3">Asal Sekolah</th>
-                    <th class="p-3">Status</th>
-                    <th class="p-3 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="students-tbody" class="divide-y divide-line"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 4. PAGE: PEMBAYARAN & STRUK -->
-        <section id="page-pembayaran" class="app-page hidden space-y-5">
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
-            <div class="app-card p-5 space-y-4">
-              <h3 class="font-display font-bold text-base border-b border-line pb-2">Catat Pembayaran Baru</h3>
-              <form id="payment-form" onsubmit="event.preventDefault(); savePaymentForm();" class="space-y-3">
-                <div>
-                  <label class="text-xs text-ink-muted">Pilih Siswa *</label>
-                  <select id="pf-student" required class="app-input mt-1"></select>
-                </div>
-                <div>
-                  <label class="text-xs text-ink-muted">Item Biaya</label>
-                  <select id="pf-item" class="app-input mt-1">
-                    <option value="Pendaftaran">Biaya Pendaftaran</option>
-                    <option value="Daftar Ulang">Daftar Ulang</option>
-                    <option value="Seragam">Seragam Sekolah</option>
-                    <option value="SPP Bulan 1">SPP Bulan 1</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-xs text-ink-muted">Nominal (Rp) *</label>
-                  <input id="pf-amount" type="number" min="1000" required class="app-input mt-1" placeholder="150000" />
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="text-xs text-ink-muted">Metode</label>
-                    <select id="pf-method" class="app-input mt-1"><option>Tunai</option><option>Transfer</option><option>QRIS</option></select>
-                  </div>
-                  <div>
-                    <label class="text-xs text-ink-muted">Tanggal</label>
-                    <input id="pf-date" type="date" required class="app-input mt-1" />
-                  </div>
-                </div>
-                <button type="submit" class="btn-primary w-full py-2.5 text-sm">Simpan Pembayaran</button>
-              </form>
-            </div>
-
-            <div class="app-card p-5 xl:col-span-2 space-y-3">
-              <h3 class="font-display font-bold text-base border-b border-line pb-2">Riwayat Transaksi & Cetak Struk</h3>
-              <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                  <thead class="bg-surface-alt text-xs uppercase text-ink-muted border-b border-line">
-                    <tr>
-                      <th class="p-2.5">Kwitansi</th>
-                      <th class="p-2.5">Siswa</th>
-                      <th class="p-2.5">Item</th>
-                      <th class="p-2.5 text-right">Nominal</th>
-                      <th class="p-2.5 text-right">Cetak / Hapus</th>
-                    </tr>
-                  </thead>
-                  <tbody id="payments-tbody" class="divide-y divide-line"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- 5. PAGE: REKAP & LAPORAN -->
-        <section id="page-rekap" class="app-page hidden space-y-4">
+<!-- ... existing code ... -->
           <div id="rekap-content" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
@@ -559,41 +334,20 @@
               </button>
             </div>
           </div>
+
           <div id="portal-ortu-body" class="space-y-5"></div>
         </section>
 
         <!-- 6. PAGE: PENGATURAN LENGKAP -->
-        <section id="page-pengaturan" class="app-page hidden space-y-5">
-          <div class="app-card p-5 space-y-4">
-            <h3 class="font-display font-bold text-base border-b border-line pb-2">Identitas Sekolah & Integrasi Cloud</h3>
-            <form onsubmit="event.preventDefault(); saveSettingsForm();" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div><label class="text-xs text-ink-muted">Nama Sekolah</label><input id="set-nama-sekolah" class="app-input mt-1" /></div>
-              <div><label class="text-xs text-ink-muted">Tahun Ajaran</label><input id="set-ta" class="app-input mt-1" /></div>
-              <div><label class="text-xs text-ink-muted">Telepon Sekolah</label><input id="set-telepon" class="app-input mt-1" /></div>
-              <div><label class="text-xs text-ink-muted">Kontak Panitia</label><input id="set-panitia" class="app-input mt-1" /></div>
-              <div><label class="text-xs text-ink-muted">Total Tagihan Standar (Rp)</label><input id="set-tagihan" type="number" class="app-input mt-1" /></div>
-              <div><label class="text-xs text-ink-muted">URL Web App Google Apps Script (/exec)</label><input id="set-gas-url" class="app-input mt-1 font-mono text-xs" placeholder="https://script.google.com/macros/s/.../exec" /></div>
-              <div class="md:col-span-2 flex flex-wrap gap-2 pt-2">
-                <button type="submit" class="btn-primary px-5 py-2 text-sm">Simpan Pengaturan</button>
-                <button type="button" onclick="exportBackupJSON()" class="btn-soft px-4 py-2 text-sm">Backup JSON</button>
-                <button type="button" onclick="resetDemoData()" class="btn-outline px-4 py-2 text-sm text-rose-600">Reset Data Demo</button>
-              </div>
-            </form>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- AREA CETAK TERSEMBUNYI -->
-  <div id="print-area"></div>
-
-  <script>
+<!-- ... existing code ... -->
+    // =========================================================
+    // 1. STATE & KONFIGURASI DEFAULT
+    // =========================================================
     const STORAGE_KEY = 'ppdb_spmb_dapodik2027_v1';
     const SESSION_KEY = 'ppdb_spmb_session_v1';
 
     const ROLE_PERMISSIONS = {
-      super_admin: ['dashboard', 'formulir', 'pendaftar', 'pembayaran', 'rekap', 'akun', 'portal_ortu', 'pengaturan'],
+      super_admin: ['dashboard', 'formulir', 'pendaftar', 'pembayaran', 'rekap', 'akun', 'pengaturan'],
       panitia: ['dashboard', 'formulir', 'pendaftar', 'rekap'],
       bendahara: ['pembayaran', 'rekap'],
       orang_tua: ['portal_ortu']
@@ -606,78 +360,12 @@
       orang_tua: 'Orang Tua / Wali'
     };
 
-    const PAGE_TITLES = {
-      dashboard: 'Dashboard & Statistik',
-      formulir: 'Formulir Pendaftaran Dapodik 2027',
-      pendaftar: 'Data Pendaftar & Export',
-      pembayaran: 'Sistem Pembayaran & Struk',
-      rekap: 'Rekapitulasi & Laporan',
-      akun: 'Data Akun & Hak Akses',
-      portal_ortu: 'Portal Informasi Orang Tua',
-      pengaturan: 'Pengaturan Lengkap'
-    };
-
-    const DEFAULT_SETTINGS = {
-      nama_sekolah: 'SMK Nusantara Mandiri',
-      kegiatan: 'PPDB / SPMB Dapodik 2027',
-      tahun_ajaran: '2026/2027',
-      telepon: '0251-8321000',
-      panitia: '0812-3456-7890 (Ibu Rina)',
-      total_tagihan: 1500000,
-      logo: '',
-      gas_url: '',
-      dark: false
-    };
-
     const DEFAULT_ACCOUNTS = [
       { id: 'acc-sup', name: 'Super Admin', code: 'SUP-2027', role: 'super_admin', active: true },
       { id: 'acc-pan', name: 'Panitia Pendaftaran', code: 'PAN-2027', role: 'panitia', active: true },
       { id: 'acc-ben', name: 'Bendahara PPDB', code: 'BEN-2027', role: 'bendahara', active: true }
     ];
-
-    const DEMO_STUDENTS = [
-      {
-        id: 'PPDB-2027-001',
-        nama: 'Budi Santoso',
-        jk: 'L',
-        nisn: '0091234561',
-        nik: '3271010101090001',
-        tempat_lahir: 'Bogor',
-        tanggal_lahir: '2011-05-12',
-        ayah_nama: 'Agus Santoso',
-        ibu_nama: 'Siti Aminah',
-        hp: '081290001122',
-        alamat: 'Jl. Pajajaran No. 12',
-        kecamatan: 'Bogor Tengah',
-        asal_sekolah: 'SMPN 1 Bogor',
-        jalur: 'Zonasi',
-        gelombang: 'Gelombang 1',
-        status: 'Diterima'
-      },
-      {
-        id: 'PPDB-2027-002',
-        nama: 'Nadia Putri',
-        jk: 'P',
-        nisn: '0091234562',
-        nik: '3271010101090002',
-        tempat_lahir: 'Depok',
-        tanggal_lahir: '2011-08-21',
-        ayah_nama: 'Hendra Wijaya',
-        ibu_nama: 'Dewi Lestari',
-        hp: '081388882233',
-        alamat: 'Jl. Pemuda No. 45',
-        kecamatan: 'Tanah Sareal',
-        asal_sekolah: 'SMPN 4 Bogor',
-        jalur: 'Prestasi',
-        gelombang: 'Gelombang 1',
-        status: 'Terverifikasi'
-      }
-    ];
-
-    const DEMO_PAYMENTS = [
-      { id: 'KW-2027-001', studentId: 'PPDB-2027-001', item: 'Daftar Ulang', amount: 1000000, method: 'Transfer', date: '2026-12-20' }
-    ];
-
+<!-- ... existing code ... -->
     let state = {
       settings: { ...DEFAULT_SETTINGS },
       students: [],
@@ -686,92 +374,21 @@
       parentNotes: []
     };
 
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxcxTBCzj2PpOHlgbd8TVNQIFPVCcPO3NRuFdjbnOa19ESterWbfFq-4GLsDEfpn6Ug/exec';
-
     let activeSession = null;
     let charts = {};
-
-    // =========================================================
-    // UTILITIES
-    // =========================================================
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
-    }
-    function formatRp(num) {
-      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    }
-    function getTotalTagihan() {
-      return Number(state.settings.total_tagihan || 1500000);
-    }
-    function getStudentPaymentStatus(studentId) {
-      const paid = state.payments.filter(p => p.studentId === studentId).reduce((a, p) => a + Number(p.amount || 0), 0);
-      if (paid <= 0) return 'Belum Bayar';
-      if (paid >= getTotalTagihan()) return 'Lunas';
-      return 'Cicilan';
-    }
-    function statusBadge(st) {
-      const map = {
-        Diterima: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
-        Terverifikasi: 'bg-sky-100 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300',
-        Menunggu: 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
-        Ditolak: 'bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
-      };
-      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${map[st] || map.Menunggu}">${st || 'Menunggu'}</span>`;
-    }
-    function payBadge(st) {
-      const map = {
-        Lunas: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
-        Cicilan: 'bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
-        'Belum Bayar': 'bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
-      };
-      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${map[st] || map['Belum Bayar']}">${st}</span>`;
-    }
-    function showToast(msg, type = 'success') {
-      const box = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const color = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-700' : 'bg-emerald-600';
-      el.className = `${color} text-white text-xs font-medium px-4 py-2.5 rounded-app-sm shadow-lg pointer-events-auto transition-all`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
-    }
-    function showConfirm(title, message) {
-      return new Promise(resolve => {
-        const modal = document.getElementById('confirm-modal');
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        const close = (val) => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          resolve(val);
-        };
-        document.getElementById('confirm-cancel').onclick = () => close(false);
-        document.getElementById('confirm-ok').onclick = () => close(true);
-      });
-    }
-
-    // =========================================================
-    // STATE & STORAGE
-    // =========================================================
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+<!-- ... existing code ... -->
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
-          if (!state.settings.gas_url) state.settings.gas_url = DEFAULT_GAS_URL;
           state.students = Array.isArray(parsed.students) ? parsed.students : [...DEMO_STUDENTS];
           state.payments = Array.isArray(parsed.payments) ? parsed.payments : [...DEMO_PAYMENTS];
           state.accounts = Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
           state.parentNotes = Array.isArray(parsed.parentNotes) ? parsed.parentNotes : [];
         } else {
           state.settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
-          state.settings.gas_url = DEFAULT_GAS_URL;
           state.students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
           state.payments = JSON.parse(JSON.stringify(DEMO_PAYMENTS));
           state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
@@ -782,30 +399,18 @@
         console.error(e);
       }
     }
+<!-- ... existing code ... -->
+    const PAGE_TITLES = {
+      dashboard: 'Dashboard & Statistik',
+      formulir: 'Formulir Pendaftaran (Dapodik 2027)',
+      pendaftar: 'Data Pendaftar & Export Dapodik',
+      pembayaran: 'Sistem Pembayaran & Struk 80mm',
+      rekap: 'Rekapitulasi & Laporan',
+      akun: 'Data Akun & Hak Akses',
+      portal_ortu: 'Portal Informasi Orang Tua',
+      pengaturan: 'Pengaturan Lengkap'
+    };
 
-    function applyThemeSettings() {
-      document.documentElement.classList.toggle('dark', !!state.settings.dark);
-      const icon = document.getElementById('dark-mode-icon');
-      if (icon) icon.textContent = state.settings.dark ? 'light_mode' : 'dark_mode';
-      document.getElementById('sidebar-school-name').textContent = state.settings.nama_sekolah;
-      document.getElementById('sidebar-ta').textContent = `PPDB ${state.settings.tahun_ajaran}`;
-    }
-    function toggleDarkMode() {
-      state.settings.dark = !state.settings.dark;
-      saveState();
-      applyThemeSettings();
-    }
-    function toggleMobileDrawer(open) {
-      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
-      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
-    }
-    function toggleSidebarCollapse() {
-      document.getElementById('sidebar').classList.toggle('collapsed');
-    }
-
-    // =========================================================
-    // NAVIGATION & RBAC
-    // =========================================================
     function navigateTo(page) {
       const role = activeSession?.role || 'super_admin';
       const allowed = ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS.super_admin;
@@ -817,7 +422,6 @@
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         const p = btn.dataset.page;
-        btn.classList.toggle('hidden', !allowed.includes(p));
         const active = p === page;
         btn.className = `nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all ${!allowed.includes(p) ? 'hidden ' : ''}${
           active ? 'bg-primary text-white shadow-sm' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
@@ -834,261 +438,7 @@
       if (page === 'portal_ortu') renderPortalOrtu();
       if (page === 'pengaturan') renderSettingsPage();
     }
-
-    // =========================================================
-    // 1. DASHBOARD
-    // =========================================================
-    function renderDashboard() {
-      const total = state.students.length;
-      const diterima = state.students.filter(s => s.status === 'Diterima').length;
-      const terverifikasi = state.students.filter(s => s.status === 'Terverifikasi').length;
-      const totalMasuk = state.payments.reduce((a, p) => a + Number(p.amount || 0), 0);
-
-      document.getElementById('dashboard-kpis').innerHTML = `
-        <div class="app-card p-4"><div class="text-xs text-ink-muted">Total Pendaftar</div><div class="font-display font-bold text-2xl mt-1">${total}</div></div>
-        <div class="app-card p-4"><div class="text-xs text-ink-muted">Diterima</div><div class="font-display font-bold text-2xl text-emerald-600 mt-1">${diterima}</div></div>
-        <div class="app-card p-4"><div class="text-xs text-ink-muted">Terverifikasi</div><div class="font-display font-bold text-2xl text-sky-600 mt-1">${terverifikasi}</div></div>
-        <div class="app-card p-4"><div class="text-xs text-ink-muted">Total Kas Masuk</div><div class="font-display font-bold text-xl text-primary mt-1">${formatRp(totalMasuk)}</div></div>
-      `;
-
-      const jalurMap = {};
-      state.students.forEach(s => { jalurMap[s.jalur] = (jalurMap[s.jalur] || 0) + 1; });
-      if (charts.jalur) charts.jalur.destroy();
-      charts.jalur = new Chart(document.getElementById('chart-jalur'), {
-        type: 'bar',
-        data: { labels: Object.keys(jalurMap), datasets: [{ label: 'Siswa', data: Object.values(jalurMap), backgroundColor: '#6d4aff', borderRadius: 8 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
-
-      const statusMap = {};
-      state.students.forEach(s => { statusMap[s.status] = (statusMap[s.status] || 0) + 1; });
-      if (charts.status) charts.status.destroy();
-      charts.status = new Chart(document.getElementById('chart-status'), {
-        type: 'doughnut',
-        data: { labels: Object.keys(statusMap), datasets: [{ data: Object.values(statusMap), backgroundColor: ['#10b981', '#0ea5e9', '#f59e0b', '#f43f5e'] }] },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-    }
-
-    // =========================================================
-    // 2. FORMULIR & DATA PENDAFTAR
-    // =========================================================
-    function resetStudentForm() {
-      document.getElementById('student-form').reset();
-      document.getElementById('sf-id').value = '';
-      document.getElementById('student-form-title').textContent = 'Formulir Pendaftaran Baru';
-    }
-    function editStudent(id) {
-      const s = state.students.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById('sf-id').value = s.id;
-      document.getElementById('sf-nama').value = s.nama || '';
-      document.getElementById('sf-jk').value = s.jk || 'L';
-      document.getElementById('sf-nisn').value = s.nisn || '';
-      document.getElementById('sf-nik').value = s.nik || '';
-      document.getElementById('sf-tempat-lahir').value = s.tempat_lahir || '';
-      document.getElementById('sf-tanggal-lahir').value = s.tanggal_lahir || '';
-      document.getElementById('sf-ayah').value = s.ayah_nama || '';
-      document.getElementById('sf-ibu').value = s.ibu_nama || '';
-      document.getElementById('sf-hp').value = s.hp || '';
-      document.getElementById('sf-alamat').value = s.alamat || '';
-      document.getElementById('sf-kecamatan').value = s.kecamatan || '';
-      document.getElementById('sf-asal').value = s.asal_sekolah || '';
-      document.getElementById('sf-jalur').value = s.jalur || 'Zonasi';
-      document.getElementById('sf-gelombang').value = s.gelombang || 'Gelombang 1';
-      document.getElementById('sf-status').value = s.status || 'Menunggu';
-      document.getElementById('student-form-title').textContent = `Edit Pendaftar — ${s.nama}`;
-      navigateTo('formulir');
-    }
-    function saveStudentForm() {
-      const id = document.getElementById('sf-id').value.trim();
-      const data = {
-        id: id || `PPDB-2027-${String(state.students.length + 1).padStart(3, '0')}`,
-        nama: document.getElementById('sf-nama').value.trim(),
-        jk: document.getElementById('sf-jk').value,
-        nisn: document.getElementById('sf-nisn').value.trim(),
-        nik: document.getElementById('sf-nik').value.trim(),
-        tempat_lahir: document.getElementById('sf-tempat-lahir').value.trim(),
-        tanggal_lahir: document.getElementById('sf-tanggal-lahir').value,
-        ayah_nama: document.getElementById('sf-ayah').value.trim(),
-        ibu_nama: document.getElementById('sf-ibu').value.trim(),
-        hp: document.getElementById('sf-hp').value.trim(),
-        alamat: document.getElementById('sf-alamat').value.trim(),
-        kecamatan: document.getElementById('sf-kecamatan').value.trim(),
-        asal_sekolah: document.getElementById('sf-asal').value.trim(),
-        jalur: document.getElementById('sf-jalur').value,
-        gelombang: document.getElementById('sf-gelombang').value,
-        status: document.getElementById('sf-status').value
-      };
-      if (id) {
-        const idx = state.students.findIndex(x => x.id === id);
-        if (idx !== -1) state.students[idx] = data;
-        showToast('Data pendaftar diperbarui.');
-      } else {
-        state.students.push(data);
-        showToast('Pendaftar baru berhasil disimpan.');
-      }
-      saveState();
-      resetStudentForm();
-      navigateTo('pendaftar');
-    }
-    async function deleteStudent(id) {
-      const ok = await showConfirm('Hapus Pendaftar?', 'Data siswa dan riwayat terkait akan dihapus.');
-      if (!ok) return;
-      state.students = state.students.filter(s => s.id !== id);
-      state.payments = state.payments.filter(p => p.studentId !== id);
-      saveState();
-      renderStudentsTable();
-      showToast('Data pendaftar dihapus.', 'info');
-    }
-    function renderStudentsTable() {
-      const q = (document.getElementById('search-student').value || '').toLowerCase();
-      const stFilter = document.getElementById('filter-status').value;
-      const rows = state.students.filter(s =>
-        (!stFilter || s.status === stFilter) &&
-        (!q || s.nama.toLowerCase().includes(q) || (s.nisn || '').includes(q) || s.id.toLowerCase().includes(q))
-      );
-      document.getElementById('students-tbody').innerHTML = rows.map(s => `
-        <tr class="hover:bg-surface-alt/50">
-          <td class="p-3 font-mono text-xs">${s.id}</td>
-          <td class="p-3"><div class="font-semibold">${s.nama}</div><div class="text-xs text-ink-muted font-mono">NISN: ${s.nisn || '-'}</div></td>
-          <td class="p-3 text-xs">${s.jalur}</td>
-          <td class="p-3 text-xs">${s.asal_sekolah || '-'}</td>
-          <td class="p-3">${statusBadge(s.status)}</td>
-          <td class="p-3 text-right whitespace-nowrap">
-            <button onclick="printFormulirA4('${s.id}')" title="Cetak A4" class="p-1.5 rounded-app-sm hover:bg-surface-alt text-primary"><span class="material-symbols-outlined text-[18px]">print</span></button>
-            <button onclick="editStudent('${s.id}')" title="Edit" class="p-1.5 rounded-app-sm hover:bg-surface-alt text-sky-600"><span class="material-symbols-outlined text-[18px]">edit</span></button>
-            <button onclick="deleteStudent('${s.id}')" title="Hapus" class="p-1.5 rounded-app-sm hover:bg-surface-alt text-rose-600"><span class="material-symbols-outlined text-[18px]">delete</span></button>
-          </td>
-        </tr>
-      `).join('') || `<tr><td colspan="6" class="p-6 text-center text-ink-muted text-xs">Tidak ada data pendaftar.</td></tr>`;
-    }
-    function exportDapodikExcel() {
-      const ws = XLSX.utils.json_to_sheet(state.students);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Dapodik2027');
-      XLSX.writeFile(wb, `PPDB_Dapodik_2027_${todayISO()}.xlsx`);
-      showToast('File Excel berhasil diunduh.');
-    }
-
-    // =========================================================
-    // 3. PEMBAYARAN & CETAK
-    // =========================================================
-    function renderPaymentPage() {
-      document.getElementById('pf-student').innerHTML = state.students.map(s => `<option value="${s.id}">${s.nama} (${s.id})</option>`).join('');
-      document.getElementById('pf-date').value = todayISO();
-      document.getElementById('payments-tbody').innerHTML = state.payments.map(p => {
-        const s = state.students.find(x => x.id === p.studentId);
-        return `
-          <tr class="hover:bg-surface-alt/50">
-            <td class="p-2.5 font-mono text-xs">${p.id}</td>
-            <td class="p-2.5 text-xs font-semibold">${s ? s.nama : p.studentId}</td>
-            <td class="p-2.5 text-xs">${p.item} (${p.method})</td>
-            <td class="p-2.5 text-right text-xs font-bold text-emerald-600">${formatRp(p.amount)}</td>
-            <td class="p-2.5 text-right whitespace-nowrap">
-              <button onclick="printThermal80('${p.id}')" class="btn-soft px-2 py-1 text-xs">80mm</button>
-              <button onclick="printKwitansiA4('${p.id}')" class="btn-outline px-2 py-1 text-xs">A4</button>
-              <button onclick="deletePayment('${p.id}')" class="p-1 text-rose-600 hover:bg-surface-alt rounded"><span class="material-symbols-outlined text-[16px] align-middle">delete</span></button>
-            </td>
-          </tr>`;
-      }).join('') || `<tr><td colspan="5" class="p-5 text-center text-ink-muted text-xs">Belum ada transaksi.</td></tr>`;
-    }
-    function savePaymentForm() {
-      const p = {
-        id: `KW-2027-${String(state.payments.length + 1).padStart(3, '0')}`,
-        studentId: document.getElementById('pf-student').value,
-        item: document.getElementById('pf-item').value,
-        amount: Number(document.getElementById('pf-amount').value || 0),
-        method: document.getElementById('pf-method').value,
-        date: document.getElementById('pf-date').value || todayISO()
-      };
-      state.payments.push(p);
-      saveState();
-      document.getElementById('pf-amount').value = '';
-      renderPaymentPage();
-      showToast('Pembayaran tercatat.');
-    }
-    async function deletePayment(id) {
-      const ok = await showConfirm('Hapus Transaksi?', 'Kwitansi ini akan dihapus dari riwayat.');
-      if (!ok) return;
-      state.payments = state.payments.filter(p => p.id !== id);
-      saveState();
-      renderPaymentPage();
-      showToast('Transaksi dihapus.', 'info');
-    }
-
-    function printThermal80(payId) {
-      const p = state.payments.find(x => x.id === payId);
-      if (!p) return;
-      const s = state.students.find(x => x.id === p.studentId);
-      document.getElementById('print-area').innerHTML = `
-        <div style="width:74mm;font-family:monospace;font-size:11px;padding:4mm;">
-          <div style="text-align:center;font-weight:bold;">${state.settings.nama_sekolah}</div>
-          <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px;">STRUK PEMBAYARAN PPDB</div>
-          <div>No: ${p.id}</div><div>Tgl: ${p.date}</div>
-          <div>Siswa: ${s ? s.nama : p.studentId}</div>
-          <div>Item: ${p.item}</div><div>Metode: ${p.method}</div>
-          <div style="border-top:1px dashed #000;margin-top:6px;padding-top:6px;font-weight:bold;">TOTAL: ${formatRp(p.amount)}</div>
-        </div>`;
-      window.print();
-    }
-    function printKwitansiA4(payId) {
-      const p = state.payments.find(x => x.id === payId);
-      if (!p) return;
-      const s = state.students.find(x => x.id === p.studentId);
-      document.getElementById('print-area').innerHTML = `
-        <div style="font-family:sans-serif;padding:12mm;max-width:190mm;margin:auto;border:1px solid #333;">
-          <h2 style="margin:0;">${state.settings.nama_sekolah}</h2>
-          <p style="margin:2px 0 16px;font-size:12px;">Kwitansi Pembayaran PPDB ${state.settings.tahun_ajaran}</p>
-          <p><strong>No. Kwitansi:</strong> ${p.id} | <strong>Tanggal:</strong> ${p.date}</p>
-          <p><strong>Nama Siswa:</strong> ${s ? s.nama : p.studentId}</p>
-          <p><strong>Untuk Pembayaran:</strong> ${p.item} (${p.method})</p>
-          <h3>Nominal: ${formatRp(p.amount)}</h3>
-        </div>`;
-      window.print();
-    }
-    function printFormulirA4(studentId) {
-      const s = state.students.find(x => x.id === studentId);
-      if (!s) return;
-      document.getElementById('print-area').innerHTML = `
-        <div style="font-family:sans-serif;padding:12mm;max-width:190mm;margin:auto;">
-          <h2 style="margin:0;border-bottom:2px solid #000;padding-bottom:6px;">${state.settings.nama_sekolah}</h2>
-          <h3 style="margin:12px 0 8px;">BUKTI & RINGKASAN PENDAFTARAN (${s.id})</h3>
-          <table style="width:100%;font-size:13px;border-collapse:collapse;">
-            <tr><td style="padding:4px;width:40%;">Nama Lengkap</td><td style="padding:4px;"><strong>${s.nama}</strong></td></tr>
-            <tr><td style="padding:4px;">NISN / NIK</td><td style="padding:4px;">${s.nisn || '-'} / ${s.nik || '-'}</td></tr>
-            <tr><td style="padding:4px;">Tempat, Tgl Lahir</td><td style="padding:4px;">${s.tempat_lahir || '-'}, ${s.tanggal_lahir || '-'}</td></tr>
-            <tr><td style="padding:4px;">Asal Sekolah</td><td style="padding:4px;">${s.asal_sekolah || '-'}</td></tr>
-            <tr><td style="padding:4px;">Jalur / Gelombang</td><td style="padding:4px;">${s.jalur} / ${s.gelombang}</td></tr>
-            <tr><td style="padding:4px;">Status</td><td style="padding:4px;"><strong>${s.status}</strong></td></tr>
-            <tr><td style="padding:4px;">Nama Ayah / Ibu</td><td style="padding:4px;">${s.ayah_nama || '-'} / ${s.ibu_nama || '-'}</td></tr>
-            <tr><td style="padding:4px;">Alamat</td><td style="padding:4px;">${s.alamat || '-'}, ${s.kecamatan || '-'}</td></tr>
-          </table>
-        </div>`;
-      window.print();
-    }
-
-    // =========================================================
-    // 4. REKAP & LAPORAN
-    // =========================================================
-    function renderRekapPage() {
-      const totalKas = state.payments.reduce((a, p) => a + Number(p.amount || 0), 0);
-      const lunas = state.students.filter(s => getStudentPaymentStatus(s.id) === 'Lunas').length;
-      document.getElementById('rekap-content').innerHTML = `
-        <div class="app-card p-5 space-y-2">
-          <h3 class="font-display font-bold text-base border-b border-line pb-2">Rekap Pendaftaran</h3>
-          <div class="flex justify-between text-sm"><span>Total Pendaftar</span><strong>${state.students.length}</strong></div>
-          <div class="flex justify-between text-sm"><span>Diterima</span><strong>${state.students.filter(s => s.status === 'Diterima').length}</strong></div>
-          <div class="flex justify-between text-sm"><span>Terverifikasi</span><strong>${state.students.filter(s => s.status === 'Terverifikasi').length}</strong></div>
-        </div>
-        <div class="app-card p-5 space-y-2">
-          <h3 class="font-display font-bold text-base border-b border-line pb-2">Rekap Keuangan</h3>
-          <div class="flex justify-between text-sm"><span>Total Transaksi</span><strong>${state.payments.length}</strong></div>
-          <div class="flex justify-between text-sm"><span>Siswa Lunas</span><strong>${lunas}</strong></div>
-          <div class="flex justify-between text-sm"><span>Total Kas Masuk</span><strong class="text-emerald-600">${formatRp(totalKas)}</strong></div>
-        </div>`;
-    }
-
+<!-- ... existing code ... -->
     // =========================================================
     // 8B. HALAMAN "MASUKKAN KODE", RBAC & DATA AKUN
     // =========================================================
@@ -1191,8 +541,7 @@
     function generateAccountCode() {
       const role = document.getElementById('acc-role').value;
       const prefix = role === 'super_admin' ? 'SUP' : role === 'bendahara' ? 'BEN' : 'PAN';
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('acc-code').value = `${prefix}-${rand}`;
+      document.getElementById('acc-code').value = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
     function resetAccountForm() {
@@ -1277,12 +626,7 @@
     }
 
     function syncAccountsToGas() {
-      const gasUrl = state.settings.gas_url || '';
-      if (!gasUrl) {
-        showToast('URL Google Apps Script belum diatur di Pengaturan.', 'info');
-        return;
-      }
-      fetch(gasUrl, {
+      fetch(GAS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'syncAll', accounts: state.accounts })
@@ -1449,45 +793,7 @@
     // =========================================================
     // 9. PENGATURAN LENGKAP
     // =========================================================
-    function renderSettingsPage() {
-      document.getElementById('set-nama-sekolah').value = state.settings.nama_sekolah || '';
-      document.getElementById('set-ta').value = state.settings.tahun_ajaran || '';
-      document.getElementById('set-telepon').value = state.settings.telepon || '';
-      document.getElementById('set-panitia').value = state.settings.panitia || '';
-      document.getElementById('set-tagihan').value = state.settings.total_tagihan || 1500000;
-      document.getElementById('set-gas-url').value = state.settings.gas_url || '';
-    }
-    function saveSettingsForm() {
-      state.settings.nama_sekolah = document.getElementById('set-nama-sekolah').value.trim();
-      state.settings.tahun_ajaran = document.getElementById('set-ta').value.trim();
-      state.settings.telepon = document.getElementById('set-telepon').value.trim();
-      state.settings.panitia = document.getElementById('set-panitia').value.trim();
-      state.settings.total_tagihan = Number(document.getElementById('set-tagihan').value || 1500000);
-      state.settings.gas_url = document.getElementById('set-gas-url').value.trim();
-      saveState();
-      applyThemeSettings();
-      syncGateBranding();
-      showToast('Pengaturan tersimpan.');
-    }
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `backup_ppdb_${todayISO()}.json`;
-      a.click();
-    }
-    async function resetDemoData() {
-      const ok = await showConfirm('Reset Data?', 'Semua data lokal akan dikembalikan ke data demo awal.');
-      if (!ok) return;
-      localStorage.removeItem(STORAGE_KEY);
-      loadState();
-      applyThemeSettings();
-      syncGateBranding();
-      navigateTo('dashboard');
-      showToast('Data demo dikembalikan.', 'info');
-    }
-
-    // INIT
+<!-- ... existing code ... -->
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyThemeSettings();
