@@ -464,7 +464,83 @@
                 <div><label class="text-xs font-semibold text-ink-muted block mb-1">Email</label><input id="f-email" type="email" class="app-input" placeholder="siswa@email.com" /></div>
               </div>
 
-              <!-- Upload Foto Dokumen (Maksimal 2MB, File / Kamera) -->
+              
+
+            <!-- B. Data Ayah Kandung -->
+            <div class="app-card p-4 sm:p-6">
+              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
+                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">B</span>
+                <h3 class="font-display font-bold text-base">Data Ayah Kandung</h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="sm:col-span-2"><label class="text-xs font-semibold text-ink-muted block mb-1">Nama Ayah *</label><input id="f-ayah_nama" required class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">NIK Ayah</label><input id="f-ayah_nik" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tahun Lahir</label><input id="f-ayah_tahun" type="number" class="app-input" placeholder="1980" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pendidikan</label><select id="f-ayah_pendidikan" class="app-input"><option>SMA / sederajat</option><option>S1</option><option>S2</option><option>D3</option><option>SMP / sederajat</option><option>SD / sederajat</option><option>Tidak sekolah</option></select></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pekerjaan</label><input id="f-ayah_pekerjaan" class="app-input" placeholder="Karyawan Swasta" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Penghasilan Bulanan</label><select id="f-ayah_penghasilan" class="app-input"><option>Rp. 2.000.000 - Rp. 4.999.999</option><option>Rp. 5.000.000 - Rp. 20.000.000</option><option>Rp. 1.000.000 - Rp. 1.999.999</option><option>Rp. 500.000 - Rp. 999.999</option><option>Kurang dari Rp. 500.000</option><option>Tidak Berpenghasilan</option></select></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Berkebutuhan Khusus</label><select id="f-ayah_abk" class="app-input"><option>Tidak</option><option>Ya</option></select></div>
+              </div>
+            </div>
+
+            <!-- C. Data Ibu Kandung -->
+            <div class="app-card p-4 sm:p-6">
+              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
+                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">C</span>
+                <h3 class="font-display font-bold text-base">Data Ibu Kandung</h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="sm:col-span-2"><label class="text-xs font-semibold text-ink-muted block mb-1">Nama Ibu *</label><input id="f-ibu_nama" required class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">NIK Ibu</label><input id="f-ibu_nik" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tahun Lahir</label><input id="f-ibu_tahun" type="number" class="app-input" placeholder="1983" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pendidikan</label><select id="f-ibu_pendidikan" class="app-input"><option>SMA / sederajat</option><option>S1</option><option>S2</option><option>D3</option><option>SMP / sederajat</option><option>SD / sederajat</option><option>Tidak sekolah</option></select></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pekerjaan</label><input id="f-ibu_pekerjaan" class="app-input" placeholder="Ibu Rumah Tangga" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Penghasilan Bulanan</label><select id="f-ibu_penghasilan" class="app-input"><option>Tidak Berpenghasilan</option><option>Kurang dari Rp. 500.000</option><option>Rp. 500.000 - Rp. 999.999</option><option>Rp. 1.000.000 - Rp. 1.999.999</option><option>Rp. 2.000.000 - Rp. 4.999.999</option><option>Rp. 5.000.000 - Rp. 20.000.000</option></select></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Berkebutuhan Khusus</label><select id="f-ibu_abk" class="app-input"><option>Tidak</option><option>Ya</option></select></div>
+              </div>
+            </div>
+
+            <!-- D. Data Wali -->
+            <div class="app-card p-4 sm:p-6">
+              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
+                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">D</span>
+                <h3 class="font-display font-bold text-base">Data Wali (Opsional)</h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Nama Wali</label><input id="f-wali_nama" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">NIK Wali</label><input id="f-wali_nik" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tahun Lahir</label><input id="f-wali_tahun" type="number" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pendidikan</label><input id="f-wali_pendidikan" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pekerjaan</label><input id="f-wali_pekerjaan" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Penghasilan Bulanan</label><input id="f-wali_penghasilan" class="app-input" /></div>
+              </div>
+            </div>
+
+            <!-- E. Data Periodik & Pendaftaran -->
+            <div class="app-card p-4 sm:p-6">
+              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
+                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">E</span>
+                <h3 class="font-display font-bold text-base">Data Periodik & Pendaftaran</h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tinggi Badan (cm)</label><input id="f-tb" type="number" class="app-input" value="150" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Berat Badan (kg)</label><input id="f-bb" type="number" class="app-input" value="45" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Lingkar Kepala (cm)</label><input id="f-lk" type="number" class="app-input" value="54" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Jarak ke Sekolah (km)</label><input id="f-jarak" type="number" step="0.1" class="app-input" value="1.5" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Waktu Tempuh (menit)</label><input id="f-waktu" type="number" class="app-input" value="15" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Jumlah Saudara Kandung</label><input id="f-saudara" type="number" class="app-input" value="1" /></div>
+                <div class="sm:col-span-2"><label class="text-xs font-semibold text-ink-muted block mb-1">Asal Sekolah *</label><input id="f-asal_sekolah" required class="app-input" placeholder="SDN / MI asal" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">No. Peserta Ujian</label><input id="f-no_ujian" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">No. Seri Ijazah</label><input id="f-no_ijazah" class="app-input" /></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Jalur Pendaftaran</label><select id="f-jalur" class="app-input"><option>Zonasi</option><option>Afirmasi</option><option>Prestasi</option><option>Mutasi</option><option>Reguler</option></select></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Gelombang</label><select id="f-gelombang" class="app-input"><option>Gelombang 1</option><option>Gelombang 2</option><option>Gelombang 3</option></select></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Status Pendaftaran</label><select id="f-status" class="app-input"><option>Menunggu</option><option>Terverifikasi</option><option>Diterima</option><option>Ditolak</option></select></div>
+                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tanggal Daftar</label><input id="f-tanggal_daftar" type="date" class="app-input" /></div>
+              </div>
+            </div>
+
+
+<!-- Upload Foto Dokumen (Maksimal 2MB, File / Kamera) -->
               <div class="mt-5 pt-4 border-t border-line space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="text-xs font-bold uppercase tracking-wide text-primary">Upload Foto Dokumen (Maks. 2MB / Otomatis Kompres)</div>
@@ -551,78 +627,8 @@
               </div>
             </div>
 
-            <!-- B. Data Ayah Kandung -->
-            <div class="app-card p-4 sm:p-6">
-              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
-                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">B</span>
-                <h3 class="font-display font-bold text-base">Data Ayah Kandung</h3>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div class="sm:col-span-2"><label class="text-xs font-semibold text-ink-muted block mb-1">Nama Ayah *</label><input id="f-ayah_nama" required class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">NIK Ayah</label><input id="f-ayah_nik" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tahun Lahir</label><input id="f-ayah_tahun" type="number" class="app-input" placeholder="1980" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pendidikan</label><select id="f-ayah_pendidikan" class="app-input"><option>SMA / sederajat</option><option>S1</option><option>S2</option><option>D3</option><option>SMP / sederajat</option><option>SD / sederajat</option><option>Tidak sekolah</option></select></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pekerjaan</label><input id="f-ayah_pekerjaan" class="app-input" placeholder="Karyawan Swasta" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Penghasilan Bulanan</label><select id="f-ayah_penghasilan" class="app-input"><option>Rp. 2.000.000 - Rp. 4.999.999</option><option>Rp. 5.000.000 - Rp. 20.000.000</option><option>Rp. 1.000.000 - Rp. 1.999.999</option><option>Rp. 500.000 - Rp. 999.999</option><option>Kurang dari Rp. 500.000</option><option>Tidak Berpenghasilan</option></select></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Berkebutuhan Khusus</label><select id="f-ayah_abk" class="app-input"><option>Tidak</option><option>Ya</option></select></div>
-              </div>
-            </div>
 
-            <!-- C. Data Ibu Kandung -->
-            <div class="app-card p-4 sm:p-6">
-              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
-                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">C</span>
-                <h3 class="font-display font-bold text-base">Data Ibu Kandung</h3>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div class="sm:col-span-2"><label class="text-xs font-semibold text-ink-muted block mb-1">Nama Ibu *</label><input id="f-ibu_nama" required class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">NIK Ibu</label><input id="f-ibu_nik" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tahun Lahir</label><input id="f-ibu_tahun" type="number" class="app-input" placeholder="1983" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pendidikan</label><select id="f-ibu_pendidikan" class="app-input"><option>SMA / sederajat</option><option>S1</option><option>S2</option><option>D3</option><option>SMP / sederajat</option><option>SD / sederajat</option><option>Tidak sekolah</option></select></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pekerjaan</label><input id="f-ibu_pekerjaan" class="app-input" placeholder="Ibu Rumah Tangga" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Penghasilan Bulanan</label><select id="f-ibu_penghasilan" class="app-input"><option>Tidak Berpenghasilan</option><option>Kurang dari Rp. 500.000</option><option>Rp. 500.000 - Rp. 999.999</option><option>Rp. 1.000.000 - Rp. 1.999.999</option><option>Rp. 2.000.000 - Rp. 4.999.999</option><option>Rp. 5.000.000 - Rp. 20.000.000</option></select></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Berkebutuhan Khusus</label><select id="f-ibu_abk" class="app-input"><option>Tidak</option><option>Ya</option></select></div>
-              </div>
-            </div>
 
-            <!-- D. Data Wali -->
-            <div class="app-card p-4 sm:p-6">
-              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
-                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">D</span>
-                <h3 class="font-display font-bold text-base">Data Wali (Opsional)</h3>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Nama Wali</label><input id="f-wali_nama" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">NIK Wali</label><input id="f-wali_nik" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tahun Lahir</label><input id="f-wali_tahun" type="number" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pendidikan</label><input id="f-wali_pendidikan" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Pekerjaan</label><input id="f-wali_pekerjaan" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Penghasilan Bulanan</label><input id="f-wali_penghasilan" class="app-input" /></div>
-              </div>
-            </div>
-
-            <!-- E. Data Periodik & Pendaftaran -->
-            <div class="app-card p-4 sm:p-6">
-              <div class="flex items-center gap-2 pb-3 mb-4 border-b border-line">
-                <span class="w-7 h-7 rounded-full bg-primary-soft text-primary flex items-center justify-center font-bold text-xs">E</span>
-                <h3 class="font-display font-bold text-base">Data Periodik & Pendaftaran</h3>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tinggi Badan (cm)</label><input id="f-tb" type="number" class="app-input" value="150" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Berat Badan (kg)</label><input id="f-bb" type="number" class="app-input" value="45" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Lingkar Kepala (cm)</label><input id="f-lk" type="number" class="app-input" value="54" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Jarak ke Sekolah (km)</label><input id="f-jarak" type="number" step="0.1" class="app-input" value="1.5" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Waktu Tempuh (menit)</label><input id="f-waktu" type="number" class="app-input" value="15" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Jumlah Saudara Kandung</label><input id="f-saudara" type="number" class="app-input" value="1" /></div>
-                <div class="sm:col-span-2"><label class="text-xs font-semibold text-ink-muted block mb-1">Asal Sekolah *</label><input id="f-asal_sekolah" required class="app-input" placeholder="SDN / MI asal" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">No. Peserta Ujian</label><input id="f-no_ujian" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">No. Seri Ijazah</label><input id="f-no_ijazah" class="app-input" /></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Jalur Pendaftaran</label><select id="f-jalur" class="app-input"><option>Zonasi</option><option>Afirmasi</option><option>Prestasi</option><option>Mutasi</option><option>Reguler</option></select></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Gelombang</label><select id="f-gelombang" class="app-input"><option>Gelombang 1</option><option>Gelombang 2</option><option>Gelombang 3</option></select></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Status Pendaftaran</label><select id="f-status" class="app-input"><option>Menunggu</option><option>Terverifikasi</option><option>Diterima</option><option>Ditolak</option></select></div>
-                <div><label class="text-xs font-semibold text-ink-muted block mb-1">Tanggal Daftar</label><input id="f-tanggal_daftar" type="date" class="app-input" /></div>
-              </div>
-            </div>
 
             <div class="flex flex-wrap justify-end gap-2">
               <button type="button" onclick="resetStudentForm()" class="btn-outline px-4 py-2.5 text-sm">Reset Form</button>
