@@ -2458,5 +2458,257 @@
       applySessionGate();
     });
   </script>
+<script>
+// ===== TAMBAHAN: Izin Akses, urutan lunas, Cetak Rincian, Rekap, Notifikasi =====
+(() => {
+const IZIN = {aksi:'Edit & Hapus transaksi di rincian: hanya Super Admin', rincian:'Tombol Cetak Rincian: hanya Super Admin', form:'Status, Tanggal, Jalur, Gelombang: hanya Super Admin & Panitia', rekap:'Edit & Hapus Rekap Pembayaran: hanya Super Admin'};
+const aktif = k => (state.settings.izin || {})[k] !== false;
+const boleh = k => !aktif(k) || isSuperAdmin();
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const $ = id => document.getElementById(id);
+const wrap = (name, after) => { const f = window[name]; window[name] = (...a) => { const r = f(...a); after(...a); return r; }; };
+
+wrap('renderPaymentStudentDetail', id => {
+  const panel = $('p-student-detail-panel');
+  const btn = panel.querySelector('button[onclick^="printThermal80Bulk"]');
+  if (!btn) return;
+  if (boleh('rincian')) btn.insertAdjacentHTML('afterend', `<button class="btn-soft px-3 py-1.5 text-xs" onclick="cetakRincian('${id}')">Cetak Rincian</button>`);
+  if (!boleh('aksi')) panel.querySelectorAll('button[onclick^="editPaymentRecord"],button[onclick^="deletePayment"]').forEach(b => b.remove());
+  const list = panel.querySelector('.app-card > .space-y-3');
+  const cards = [...list.children];
+  (state.settings.fees || []).forEach((f, i) => { if (getItemPaid(id, f.name) >= Number(f.amount)) list.appendChild(cards[i]); });
+});
+
+window.cetakRincian = id => {
+  const s = state.students.find(x => x.id === id), st = state.settings;
+  if (!s || !boleh('rincian')) return;
+  const total = getTotalTagihan(), paid = getStudentPaid(id);
+  const tgl = new Date((st.tanggal_surat || todayISO()) + 'T00:00').toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+  const tabel = (h, rows) => `<table border="1" style="width:100%;border-collapse:collapse;margin:8px 0"><tr>${h.map(x => `<th style="padding:4px">${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td style="padding:4px">${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const fees = (st.fees || []).map(f => { const p = getItemPaid(id, f.name); return [f.name, formatRp(f.amount), formatRp(p), formatRp(Math.max(0, f.amount - p)), p >= f.amount ? 'Lunas' : p ? 'Cicilan' : 'Belum Bayar']; }).sort((a, b) => (a[4] === 'Lunas') - (b[4] === 'Lunas'));
+  const trx = state.payments.filter(p => p.studentId === id).map(p => [p.id, p.date, p.item, p.labelCicilan || '-', p.method, formatRp(p.amount)]);
+  document.body.className = 'print-a4';
+  $('print-area').innerHTML = `<div style="font-size:12px;line-height:1.5;color:#000">
+  ${st.kop ? `<img src="${st.kop}" style="width:100%;max-height:110px;object-fit:contain">` : `<div style="text-align:center;border-bottom:3px double #000;padding-bottom:8px"><b style="font-size:18px">${esc(st.nama_sekolah)}</b><br>${esc(st.alamat)}<br>Telp: ${esc(st.telepon)} | ${esc(st.email)}</div>`}
+  <h3 style="text-align:center;text-decoration:underline;margin:14px 0">SURAT PEMBERITAHUAN RINCIAN PEMBAYARAN</h3>
+  <p>Kepada Yth.<br>Orang Tua/Wali dari <b>${esc(s.nama)}</b><br>di Tempat</p>
+  <p>Dengan hormat, bersama surat ini kami sampaikan rincian pembayaran ${esc(st.kegiatan)} untuk peserta didik berikut:</p>
+  <p>Nama: ${esc(s.nama)}<br>No. Daftar: ${esc(s.id)}<br>NISN / NIK: ${esc(s.nisn || '-')} / ${esc(s.nik || '-')}<br>Asal Sekolah: ${esc(s.asal_sekolah || '-')}</p>
+  ${tabel(['Item','Tagihan','Dibayar','Sisa','Status'], fees)}
+  <p><b>Total: ${formatRp(total)} | Dibayar: ${formatRp(paid)} | Sisa: ${formatRp(Math.max(0, total - paid))}</b></p>
+  ${trx.length ? tabel(['Kwitansi','Tanggal','Item','Keterangan','Metode','Nominal'], trx) : '<p>Belum ada transaksi.</p>'}
+  <p>Apabila terdapat sisa tagihan, mohon dapat diselesaikan sesuai ketentuan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+  <div style="margin:28px 0 0 auto;width:230px;text-align:center">${esc(st.kota)}, ${tgl}<br>Ketua / Panitia PPDB,<div style="height:65px">${st.ttd ? `<img src="${st.ttd}" style="height:60px">` : ''}</div><b><u>${esc(st.panitia)}</u></b></div></div>`;
+  setTimeout(() => { window.print(); document.body.className = ''; }, 150);
+};
+
+wrap('navigateTo', page => {
+  if (page !== 'formulir') return;
+  const ok = !aktif('form') || ['super_admin','panitia'].includes(activeSession?.role);
+  ['jalur','gelombang','status','tanggal_daftar'].forEach(k => { const el = $('f-' + k); el.parentElement.classList.toggle('hidden', !ok); el.disabled = !ok; });
+  if (!ok && !$('f-id')?.value) $('f-tanggal_daftar').value = todayISO();
+});
+
+wrap('renderPaymentPage', () => $('payments-tbody').closest('.app-card')?.classList.add('hidden'));
+
+const rows = () => {
+  const q = ($('rp-q')?.value || '').toLowerCase(), f = $('rp-f')?.value || '';
+  return state.students.map(s => ({ id:s.id, Nama:s.nama, Dibayar:getStudentPaid(s.id), Tunggakan:Math.max(0, getTotalTagihan() - getStudentPaid(s.id)), Status:getStudentPaymentStatus(s.id), 'Asal Sekolah':s.asal_sekolah || '-', NISN:s.nisn || '-', Token:s.token || '-' }))
+    .filter(r => (!f || r.Status === f) && `${r.Nama} ${r.NISN} ${r['Asal Sekolah']} ${r.Token}`.toLowerCase().includes(q))
+    .sort((a, b) => (b.Status === 'Lunas') - (a.Status === 'Lunas') || a.Tunggakan - b.Tunggakan);
+};
+window.rpIsi = () => {
+  const edit = boleh('rekap');
+  const h = ['No','Nama','Sudah Dibayar','Tunggakan','Status','Asal Sekolah','NISN','Token', ...(edit ? ['Aksi'] : [])];
+  $('rp-t').innerHTML = `<tr>${h.map(x => `<th class="p-2">${x}</th>`).join('')}</tr>` + rows().map((r, i) => `<tr class="border-t border-line">${[i+1, r.Nama, formatRp(r.Dibayar), formatRp(r.Tunggakan), r.Status, r['Asal Sekolah'], r.NISN, r.Token].map(x => `<td class="p-2">${esc(x)}</td>`).join('')}${edit ? `<td class="p-2 whitespace-nowrap"><button class="btn-soft px-2 py-1" onclick="rpEdit('${r.id}')">Edit</button> <button class="btn-outline px-2 py-1" onclick="rpHapus('${r.id}')">Hapus</button></td>` : ''}</tr>`).join('');
+};
+window.rpEdit = id => { selectedPaymentStudentId = id; navigateTo('pembayaran'); };
+window.rpHapus = id => { if (!boleh('rekap') || !confirm('Hapus SEMUA transaksi pembayaran siswa ini?')) return; state.payments = state.payments.filter(p => p.studentId !== id); saveState(); renderRekapPage(); };
+window.rpExcel = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows().map(({id, ...r}, i) => ({No:i+1, ...r}))), 'Rekap_Pembayaran'); XLSX.writeFile(wb, `Rekap_Pembayaran_${todayISO()}.xlsx`); };
+wrap('renderRekapPage', () => {
+  $('rekap-content').insertAdjacentHTML('beforeend', `<div class="app-card p-5 lg:col-span-2 space-y-3"><h3 class="font-display font-bold">REKAP PEMBAYARAN</h3><div class="flex flex-wrap gap-2"><input id="rp-q" class="app-input text-xs flex-1" placeholder="Cari nama / NISN / sekolah / token" oninput="rpIsi()"><select id="rp-f" class="app-input text-xs" style="width:auto" onchange="rpIsi()"><option value="">Semua Status</option><option>Lunas</option><option>Cicilan</option><option>Belum Bayar</option></select><button class="btn-primary px-3 text-xs" onclick="rpExcel()">ToExcel</button></div><div class="overflow-x-auto"><table id="rp-t" class="w-full text-xs text-left"></table></div></div>`);
+  rpIsi();
+});
+
+wrap('renderSettingsPage', () => {
+  $('izin-card')?.remove();
+  $('page-pengaturan').insertAdjacentHTML('beforeend', `<div id="izin-card" class="app-card p-5 space-y-2"><h3 class="font-display font-bold">Izin Akses</h3>${Object.entries(IZIN).map(([k, t]) => `<label class="flex justify-between items-center gap-3 text-xs">${t}<select class="app-input text-xs" style="width:auto" onchange="setIzin('${k}', this.value)"><option value="1">Aktif</option><option value="0" ${aktif(k) ? '' : 'selected'}>Tidak Aktif</option></select></label>`).join('')}<label class="flex justify-between items-center gap-3 text-xs">Tanggal surat (kosong = hari ini)<input type="date" class="app-input text-xs" style="width:auto" value="${state.settings.tanggal_surat || ''}" onchange="state.settings.tanggal_surat=this.value; saveState()"></label></div>`);
+});
+window.setIzin = (k, v) => { state.settings.izin = { ...state.settings.izin, [k]: v === '1' }; saveState(); showToast('Izin akses disimpan.'); };
+
+const seen = new Set();
+wrap('renderDashboard', () => {
+  if (!['super_admin','panitia'].includes(activeSession?.role) || $('notif-baru')) return;
+  const s = state.students.find(x => String(x.status).startsWith('Menunggu') && !seen.has(x.id));
+  if (!s) return;
+  seen.add(s.id);
+  document.body.insertAdjacentHTML('beforeend', `<div id="notif-baru" style="position:fixed;inset:0;z-index:99;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div class="app-card p-5 text-center space-y-3"><b>Formulir baru menunggu verifikasi</b><div>${esc(s.nama)}</div><button class="btn-primary px-4 py-2 text-sm" id="nb-ok">Lihat Formulir</button> <button class="btn-outline px-4 py-2 text-sm" id="nb-x">Nanti</button></div></div>`);
+  $('nb-x').onclick = () => $('notif-baru').remove();
+  $('nb-ok').onclick = () => { $('notif-baru').remove(); editStudent(s.id); };
+});
+
+// Checklist berkas otomatis mengikuti file yang diupload
+wrap('renderOrtuPage', () => {
+  const sid = activeSession?.role === 'orang_tua' ? activeSession.studentId : $('ortu-student-switcher').value || state.students[0]?.id;
+  const docs = state.students.find(x => x.id === sid)?.docs || {}, map = {kk:'kk', akta:'akte', ijazah:'rapor', foto:'foto3x4'};
+  const d = state.parentDocs[sid] || {};
+  let ubah = false;
+  Object.entries(map).forEach(([a, b]) => { if (!!d[a] !== !!docs[b]) { d[a] = !!docs[b]; ubah = true; } });
+  if (ubah) { state.parentDocs[sid] = d; saveState(); renderOrtuPage(); return; }
+  $('ortu-content').querySelectorAll('input[type=checkbox]').forEach((c, i) => c.disabled = i < 4);
+});
+})();
+</script>
+<script>
+// ===== TAHAP 2: sinkron Spreadsheet, antrean token, PENUH, catatan, bukti =====
+(() => {
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const wrap = (n, after) => { const f = window[n]; window[n] = (...a) => { const r = f(...a); after(...a); return r; }; };
+const api = async body => (await fetch((state.settings.gas_url || GAS_URL_DEFAULT).trim(), { method:'POST', body: JSON.stringify(body) })).json();
+const pesan = (t, ok) => { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:100;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div class="app-card p-5 text-center space-y-3 max-w-sm"><div class="text-sm font-semibold">${esc(t)}</div><button class="btn-primary px-4 py-2 text-sm">Tutup</button></div></div>`); const el = document.body.lastElementChild; el.querySelector('button').onclick = () => { el.remove(); ok && ok(); }; };
+const PENUH = 'MAAFKAN KAMI..SUDAH TIDAK MENERIMA PENDAFTARAN KARENA SUDAH MEMENUHI KUOTA';
+let base = {}, ready = false, kode = '', timer, antre = Promise.resolve();
+
+const peta = () => {
+  const m = {}, add = (k, o) => m[k + '|' + o.id] = JSON.stringify(o);
+  ['students','payments','accounts','parentNotes'].forEach(k => (state[k] || []).forEach(o => add(k, o)));
+  Object.entries(state.parentDocs || {}).forEach(([id, d]) => add('parentDocs', { ...d, id }));
+  const { gas_url, dark, ...s } = state.settings; add('settings', { ...s, id:'settings' });
+  return m;
+};
+const kirim = () => antre = antre.then(async () => {
+  if (!ready) return;
+  const now = peta();
+  const ups = Object.keys(now).filter(k => now[k] !== base[k]).map(k => [k.split('|')[0], JSON.parse(now[k])]);
+  const dels = Object.keys(base).filter(k => !(k in now)).map(k => k.split('|'));
+  if (!ups.length && !dels.length) return;
+  try { const r = await api({ v2:'push', code:kode, ups, dels }); if (!r.ok) throw r; base = now; }
+  catch (e) { showToast('Gagal menyimpan ke Spreadsheet. Akan dicoba lagi saat ada perubahan.', 'error'); }
+});
+window.saveState = () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Penyimpanan browser penuh'); }
+  clearTimeout(timer); if (activeSession) timer = setTimeout(kirim, 600);
+};
+
+async function foto(o) {
+  for (const k in o) {
+    if (typeof o[k] === 'string' && o[k].startsWith('drive:')) { const r = await api({ v2:'file', code:kode, id:o[k].slice(6) }); if (r.ok) o[k] = r.data; }
+    else if (o[k] && typeof o[k] === 'object') await foto(o[k]);
+  }
+}
+async function tarik(code) {
+  ready = false;
+  const r = await api({ v2:'pull', code });
+  if (!r.ok) return r;
+  kode = code;
+  const d = r.data, staf = !!r.akun, awal = staf && r.kosong;
+  ['students','payments','accounts','parentNotes'].forEach(k => { if (d[k] && !(awal && !d[k].length)) state[k] = d[k]; });
+  if (!awal) state.parentDocs = Object.fromEntries((d.parentDocs || []).map(x => [x.id, x]));
+  if (d.settings[0]) { const { id, ...s } = d.settings[0]; state.settings = { ...state.settings, ...s }; }
+  state.students.forEach(s => s.docs = s.docs || {});
+  base = awal ? {} : peta();
+  await foto(state.students); await foto(state.settings);
+  if (!awal) base = peta();
+  ready = true; applyThemeSettings(); saveState();
+  return r;
+}
+function masuk(r) {
+  const a = r.akun;
+  activeSession = a ? { type:'staff', id:a.id, name:a.name, role:a.role, code:a.code }
+    : r.role === 'antrian' ? { type:'antrian', name:'Calon Pendaftar', role:'antrian', code:kode }
+    : { type:'parent', id:r.studentId, studentId:r.studentId, name:'Wali ' + (state.students[0]?.nama || ''), role:'orang_tua', code:kode };
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(activeSession));
+  if (r.role === 'antrian') resetStudentForm();
+  applySessionGate();
+}
+window.submitAccessCode = async () => {
+  const c = $('gate-code-input').value.trim();
+  if (!c) return showToast('Masukkan kode akses terlebih dahulu.', 'error');
+  showToast('Memeriksa kode...', 'info');
+  try { const r = await tarik(c); if (!r.ok) return showToast(r.error, 'error'); $('gate-code-input').value = ''; masuk(r); }
+  catch (e) { showToast('Tidak dapat terhubung ke Spreadsheet.', 'error'); }
+};
+wrap('logoutSession', () => { ready = false; base = {}; });
+
+ROLE_PERMISSIONS.antrian = ['formulir'];
+ROLE_LABELS.antrian = 'Calon Pendaftar';
+ROLE_PERMISSIONS.super_admin.push('penuh');
+PAGE_TITLES.penuh = 'PENUH';
+const nav = document.querySelector('.nav-item[data-page="pengaturan"]').cloneNode(false);
+nav.dataset.page = 'penuh'; nav.innerHTML = '<span class="material-symbols-outlined">block</span><span>PENUH</span>';
+document.querySelector('.nav-item[data-page="pengaturan"]').after(nav);
+nav.onclick = () => navigateTo('penuh');
+$('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" class="app-page hidden space-y-5"><div class="app-card p-5 space-y-3"><h3 class="font-display font-bold">Status Penerimaan Pendaftaran</h3><select id="penuh-sel" class="app-input" onchange="state.settings.penuh=this.value===\'1\'; saveState()"><option value="0">DIBUKA</option><option value="1">DITUTUP (Kuota Penuh)</option></select></div></section>');
+
+$('gate-code-input').insertAdjacentHTML('beforebegin', '');
+const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">BUAT ANTRIAN</button>');
+$('btn-antri').onclick = async e => {
+  e.target.disabled = true;
+  try {
+    const r = await api({ v2:'antri' });
+    if (r.penuh) pesan(PENUH);
+    else if (r.ok) pesan('Token antrean Anda: ' + r.token + ' (catat token ini)', () => { $('gate-code-input').value = r.token; submitAccessCode(); });
+  } catch (x) { showToast('Tidak dapat terhubung ke server.', 'error'); }
+  e.target.disabled = false;
+};
+
+const simpanAsli = window.saveStudentForm;
+let sibuk = false;
+window.saveStudentForm = async () => {
+  const o = {};
+  FORM_FIELDS.forEach(k => { const el = $('f-' + k); if (el) o[k] = el.value.trim(); });
+  if (activeSession.role === 'antrian') {
+    if (sibuk) return; sibuk = true;
+    try {
+      o.docs = currentFormDocs;
+      const r = await api({ v2:'daftar', code:kode, data:o });
+      if (r.penuh) pesan(PENUH);
+      else if (!r.ok) pesan(r.error);
+      else { logoutSession(); resetStudentForm(); pesan('Anda sudah berhasil mengirim formulir Silahkan kembali dan masukkan token nya untuk masuk ke portal orang tua. Token: ' + r.token); }
+    } catch (e) { showToast('Gagal mengirim. Coba lagi.', 'error'); }
+    sibuk = false; return;
+  }
+  if (state.students.some(s => s.id !== o.id && ((o.nik && s.nik === o.nik) || (o.nisn && s.nisn === o.nisn)))) return pesan('NIK / NISN sudah terdaftar.');
+  const lama = state.students.find(s => s.id === o.id), n = state.students.length;
+  simpanAsli();
+  const s = lama ? state.students.find(x => x.id === o.id) : state.students[n];
+  if (!s) return;
+  s.token = lama?.token;
+  if (!s.token) { do { s.token = Math.random().toString(36).slice(2, 8).toUpperCase(); } while (!/\d/.test(s.token) || !/[A-Z]/.test(s.token)); if (!lama) pesan('Data tersimpan. Token Portal Orang Tua: ' + s.token); }
+  saveState();
+};
+wrap('saveItemPayment', () => { const p = state.payments.at(-1); if (p && !p.unik) { p.id += '-' + Date.now().toString(36).slice(-4); p.unik = 1; saveState(); renderPaymentPage(); } });
+
+const bolehBukti = () => (state.settings.izin || {}).bukti === false || isSuperAdmin();
+$('student-form').insertAdjacentHTML('beforeend', '<div id="x-bukti" class="app-card p-5 space-y-2"><b class="text-sm">Foto bukti pembayaran</b><input type="file" accept="image/*" class="app-input text-xs" onchange="handleStudentDocUpload(event,\'bukti\')"><img id="x-bukti-img" class="max-h-40"></div><div id="x-note" class="app-card p-5 space-y-2"></div>');
+wrap('renderStudentDocPreviews', () => { const i = $('x-bukti-img'); i.src = currentFormDocs.bukti || ''; i.classList.toggle('hidden', !currentFormDocs.bukti); });
+const catatan = id => state.parentNotes.filter(n => n.studentId === id).map(n => `<div class="text-xs">${esc(n.date)} — <b>${esc(n.from || 'Orang Tua')}</b>: ${esc(n.text)}</div>`).join('');
+window.kirimCatatan = () => { const id = $('f-id').value, t = $('x-note-in').value.trim(); if (!t) return; state.parentNotes.push({ id:'N-' + Date.now(), studentId:id, text:t, from:'Panitia', date:new Date().toLocaleString('id-ID') }); saveState(); isiForm(); };
+function isiForm() {
+  const id = $('f-id').value, staf = ['super_admin','panitia'].includes(activeSession?.role);
+  $('x-bukti').classList.toggle('hidden', !bolehBukti());
+  $('x-note').classList.toggle('hidden', !staf || !id);
+  $('x-note').innerHTML = `<b class="text-sm">Kirim Catatan ke Portal Orang Tua</b>${catatan(id)}<div class="flex gap-2"><input id="x-note-in" class="app-input text-xs flex-1"><button type="button" class="btn-primary px-3 text-xs" onclick="kirimCatatan()">Kirim Catatan</button></div>`;
+}
+wrap('navigateTo', p => { if (p === 'formulir') isiForm(); if (p === 'penuh') $('penuh-sel').value = state.settings.penuh ? '1' : '0'; });
+
+wrap('renderOrtuPage', () => {
+  const sid = activeSession?.role === 'orang_tua' ? activeSession.studentId : $('ortu-student-switcher').value || state.students[0]?.id;
+  const s = state.students.find(x => x.id === sid); if (!s) return;
+  $('x-ortu')?.remove();
+  $('ortu-content').insertAdjacentHTML('afterbegin', `<div id="x-ortu" class="app-card p-4 text-sm space-y-2">Token Anda: <b class="font-mono">${esc(s.token || '-')}</b>${s.docs?.bukti ? `<div>Foto bukti pembayaran:<img src="${esc(s.docs.bukti)}" class="max-h-40"></div>` : ''}${catatan(sid)}</div>`);
+});
+wrap('renderAccountsPage', () => {
+  $('x-daftar')?.remove();
+  $('page-akun').insertAdjacentHTML('beforeend', `<div id="x-daftar" class="app-card p-5 overflow-x-auto"><h3 class="font-display font-bold mb-2">Pendaftar & Token</h3><table class="w-full text-xs text-left"><tr><th>Nama</th><th>Token</th><th>Asal Sekolah</th><th>NISN</th><th>Aksi</th></tr>${state.students.map(s => `<tr class="border-t border-line"><td class="p-2">${esc(s.nama)}</td><td class="font-mono">${esc(s.token || '-')}</td><td>${esc(s.asal_sekolah || '-')}</td><td>${esc(s.nisn || '-')}</td><td><button class="btn-soft px-2 py-1" onclick="editStudent('${esc(s.id)}')">Edit</button> <button class="btn-outline px-2 py-1" onclick="deleteStudent('${esc(s.id)}').then(renderAccountsPage)">Hapus</button></td></tr>`).join('')}</table></div>`);
+});
+window.addEventListener('DOMContentLoaded', async () => {
+  if (!activeSession?.code) return;
+  try { const r = await tarik(activeSession.code); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk Spreadsheet.', 'error'); }
+});
+})();
+</script>
 </body>
 </html>
