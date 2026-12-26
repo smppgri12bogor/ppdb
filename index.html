@@ -2536,17 +2536,6 @@ wrap('renderSettingsPage', () => {
 });
 window.setIzin = (k, v) => { state.settings.izin = { ...state.settings.izin, [k]: v === '1' }; saveState(); showToast('Izin akses disimpan.'); };
 
-const seen = new Set();
-wrap('renderDashboard', () => {
-  if (!['super_admin','panitia'].includes(activeSession?.role) || $('notif-baru')) return;
-  const s = state.students.find(x => String(x.status).startsWith('Menunggu') && !seen.has(x.id));
-  if (!s) return;
-  seen.add(s.id);
-  document.body.insertAdjacentHTML('beforeend', `<div id="notif-baru" style="position:fixed;inset:0;z-index:99;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div class="app-card p-5 text-center space-y-3"><b>Formulir baru menunggu verifikasi</b><div>${esc(s.nama)}</div><button class="btn-primary px-4 py-2 text-sm" id="nb-ok">Lihat Formulir</button> <button class="btn-outline px-4 py-2 text-sm" id="nb-x">Nanti</button></div></div>`);
-  $('nb-x').onclick = () => $('notif-baru').remove();
-  $('nb-ok').onclick = () => { $('notif-baru').remove(); editStudent(s.id); };
-});
-
 // Checklist berkas otomatis mengikuti file yang diupload
 wrap('renderOrtuPage', () => {
   const sid = activeSession?.role === 'orang_tua' ? activeSession.studentId : $('ortu-student-switcher').value || state.students[0]?.id;
@@ -2566,9 +2555,9 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const wrap = (n, after) => { const f = window[n]; window[n] = (...a) => { const r = f(...a); after(...a); return r; }; };
 const api = async body => (await fetch((state.settings.gas_url || GAS_URL_DEFAULT).trim(), { method:'POST', body: JSON.stringify(body) })).json();
-const pesan = (t, ok) => { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:100;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div class="app-card p-5 text-center space-y-3 max-w-sm"><div class="text-sm font-semibold">${esc(t)}</div><button class="btn-primary px-4 py-2 text-sm">Tutup</button></div></div>`); const el = document.body.lastElementChild; el.querySelector('button').onclick = () => { el.remove(); ok && ok(); }; };
+const pesan = (t, ok) => { document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:0;z-index:1000;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div class="app-card p-5 text-center space-y-3 max-w-sm"><div class="text-sm font-semibold">${esc(t)}</div><button class="btn-primary px-4 py-2 text-sm">Tutup</button></div></div>`); const el = document.body.lastElementChild; el.querySelector('button').onclick = () => { el.remove(); ok && ok(); }; };
 const PENUH = 'MAAFKAN KAMI..SUDAH TIDAK MENERIMA PENDAFTARAN KARENA SUDAH MEMENUHI KUOTA';
-let base = {}, ready = false, kode = '', timer, antre = Promise.resolve();
+let tamu = false, base = {}, ready = false, kode = '', timer, antre = Promise.resolve();
 
 const peta = () => {
   const m = {}, add = (k, o) => m[k + '|' + o.id] = JSON.stringify(o);
@@ -2587,7 +2576,7 @@ const kirim = () => antre = antre.then(async () => {
   catch (e) { showToast('Gagal menyimpan ke Spreadsheet. Akan dicoba lagi saat ada perubahan.', 'error'); }
 });
 window.saveState = () => {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Penyimpanan browser penuh'); }
+  try { if (!tamu) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Penyimpanan browser penuh'); }
   clearTimeout(timer); if (activeSession) timer = setTimeout(kirim, 600);
 };
 
@@ -2602,6 +2591,7 @@ async function tarik(code) {
   const r = await api({ v2:'pull', code });
   if (!r.ok) return r;
   kode = code;
+  tamu = !r.akun;
   const d = r.data, staf = !!r.akun, awal = staf && r.kosong;
   ['students','payments','accounts','parentNotes'].forEach(k => { if (d[k] && !(awal && !d[k].length)) state[k] = d[k]; });
   if (!awal) state.parentDocs = Object.fromEntries((d.parentDocs || []).map(x => [x.id, x]));
@@ -2626,10 +2616,10 @@ window.submitAccessCode = async () => {
   const c = $('gate-code-input').value.trim();
   if (!c) return showToast('Masukkan kode akses terlebih dahulu.', 'error');
   showToast('Memeriksa kode...', 'info');
-  try { const r = await tarik(c); if (!r.ok) return showToast(r.error, 'error'); $('gate-code-input').value = ''; masuk(r); }
+  try { const r = await tarik(c); if (r.penuh) return pesan(PENUH); if (!r.ok) return showToast(r.error, 'error'); $('gate-code-input').value = ''; masuk(r); }
   catch (e) { showToast('Tidak dapat terhubung ke Spreadsheet.', 'error'); }
 };
-wrap('logoutSession', () => { ready = false; base = {}; });
+wrap('logoutSession', () => { ready = false; base = {}; if (tamu) { tamu = false; loadState(); } });
 
 ROLE_PERMISSIONS.antrian = ['formulir'];
 ROLE_LABELS.antrian = 'Calon Pendaftar';
@@ -2649,7 +2639,8 @@ $('btn-antri').onclick = async e => {
   try {
     const r = await api({ v2:'antri' });
     if (r.penuh) pesan(PENUH);
-    else if (r.ok) pesan('Token antrean Anda: ' + r.token + ' (catat token ini)', () => { $('gate-code-input').value = r.token; submitAccessCode(); });
+    else if (r.ok) pesan('Token antrean Anda: ' + r.token + ' — catat token ini, lalu tekan Tutup untuk mengisi formulir.', () => { $('gate-code-input').value = r.token; submitAccessCode(); });
+    else pesan('Token belum bisa dibuat: ' + (r.error || 'server menolak') + '. Pastikan code.gs terbaru sudah di-deploy sebagai New version.');
   } catch (x) { showToast('Tidak dapat terhubung ke server.', 'error'); }
   e.target.disabled = false;
 };
@@ -2657,12 +2648,13 @@ $('btn-antri').onclick = async e => {
 const simpanAsli = window.saveStudentForm;
 let sibuk = false;
 window.saveStudentForm = async () => {
+  const isi = $('x-note-in')?.value.trim();
   const o = {};
   FORM_FIELDS.forEach(k => { const el = $('f-' + k); if (el) o[k] = el.value.trim(); });
   if (activeSession.role === 'antrian') {
     if (sibuk) return; sibuk = true;
     try {
-      o.docs = currentFormDocs;
+      o.docs = currentFormDocs; o.catatan_awal = isi;
       const r = await api({ v2:'daftar', code:kode, data:o });
       if (r.penuh) pesan(PENUH);
       else if (!r.ok) pesan(r.error);
@@ -2677,6 +2669,7 @@ window.saveStudentForm = async () => {
   if (!s) return;
   s.token = lama?.token;
   if (!s.token) { do { s.token = Math.random().toString(36).slice(2, 8).toUpperCase(); } while (!/\d/.test(s.token) || !/[A-Z]/.test(s.token)); if (!lama) pesan('Data tersimpan. Token Portal Orang Tua: ' + s.token); }
+  if (isi) state.parentNotes.push({ id:'N-' + Date.now(), studentId:s.id, text:isi, from:'Panitia', date:new Date().toLocaleString('id-ID') });
   saveState();
 };
 wrap('saveItemPayment', () => { const p = state.payments.at(-1); if (p && !p.unik) { p.id += '-' + Date.now().toString(36).slice(-4); p.unik = 1; saveState(); renderPaymentPage(); } });
@@ -2689,9 +2682,46 @@ window.kirimCatatan = () => { const id = $('f-id').value, t = $('x-note-in').val
 function isiForm() {
   const id = $('f-id').value, staf = ['super_admin','panitia'].includes(activeSession?.role);
   $('x-bukti').classList.toggle('hidden', !bolehBukti());
-  $('x-note').classList.toggle('hidden', !staf || !id);
-  $('x-note').innerHTML = `<b class="text-sm">Kirim Catatan ke Portal Orang Tua</b>${catatan(id)}<div class="flex gap-2"><input id="x-note-in" class="app-input text-xs flex-1"><button type="button" class="btn-primary px-3 text-xs" onclick="kirimCatatan()">Kirim Catatan</button></div>`;
+  const masukan = staf && !id ? state.parentNotes.filter(n => !n.from).slice(-5).reverse().map(n => `<div class="text-xs">${esc(n.date)} — <b>${esc(state.students.find(s => s.id === n.studentId)?.nama || '-')}</b>: ${esc(n.text)} <button type="button" class="btn-soft px-2" onclick="editStudent('${esc(n.studentId)}')">Buka</button></div>`).join('') : '';
+  $('x-note').innerHTML = `<b class="text-sm">Kirim Catatan</b>${id ? catatan(id) : masukan}<textarea id="x-note-in" rows="2" class="app-input text-xs" placeholder="Catatan untuk Portal Informasi Orang Tua"></textarea>${id && staf ? '<button type="button" class="btn-primary px-3 py-2 text-xs" onclick="kirimCatatan()">Kirim Catatan</button>' : '<div class="text-[11px] text-ink-muted">Catatan terkirim saat data disimpan.</div>'}`;
 }
+$('student-form').querySelector('button[type="submit"]').parentElement.before($('x-bukti'), $('x-note'));
+wrap('resetStudentForm', isiForm);
+wrap('renderSettingsPage', () => $('izin-card').insertAdjacentHTML('beforeend', `<label class="flex justify-between items-center gap-3 text-xs">Foto bukti pembayaran: hanya Super Admin<select class="app-input text-xs" style="width:auto" onchange="setIzin('bukti', this.value)"><option value="1">Aktif</option><option value="0" ${(state.settings.izin || {}).bukti === false ? 'selected' : ''}>Tidak Aktif</option></select></label>`));
+
+// Notifikasi formulir baru berstatus Menunggu
+const notif = daftar => {
+  const role = activeSession?.role;
+  if (!['super_admin','panitia','bendahara'].includes(role)) return;
+  const s = (daftar || state.students).filter(x => String(x.status).startsWith('Menunggu')).at(-1);
+  if (!s) return;
+  $('notif-baru')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="notif-baru" style="position:fixed;inset:0;z-index:1000;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px"><div class="app-card p-5 text-center space-y-3"><b>Formulir baru menunggu verifikasi</b><div>${esc(s.nama)}</div><button class="btn-primary px-4 py-2 text-sm" id="nb-ok">Lihat Formulir</button> <button class="btn-outline px-4 py-2 text-sm" id="nb-x">Nanti</button></div></div>`);
+  $('nb-x').onclick = () => $('notif-baru').remove();
+  $('nb-ok').onclick = () => {
+    $('notif-baru').remove();
+    if (role === 'bendahara') { selectedPaymentStudentId = s.id; navigateTo('pembayaran'); } else editStudent(s.id);
+  };
+};
+wrap('navigateTo', p => { if (p === 'dashboard') notif(); });
+wrap('applySessionGate', () => { if (activeSession?.role === 'bendahara') notif(); });
+wrap('logoutSession', () => $('notif-baru')?.remove());
+
+// Cek data baru dari perangkat lain setiap 30 detik, tanpa menimpa data yang sedang dikerjakan
+setInterval(async () => {
+  if (!ready || !['super_admin','panitia','bendahara'].includes(activeSession?.role)) return;
+  try {
+    const r = await api({ v2:'pull', code:kode });
+    if (!r.ok || !ready) return;
+    const baru = {};
+    for (const k of ['students','parentNotes']) {
+      baru[k] = (r.data[k] || []).filter(o => !base[k + '|' + o.id] && !state[k].some(x => x.id === o.id));
+      for (const o of baru[k]) { o.docs && await foto(o.docs); state[k].push(o); base[k + '|' + o.id] = JSON.stringify(o); }
+    }
+    if (baru.students.length) { notif(baru.students); if (!$('page-dashboard').classList.contains('hidden')) renderDashboard(); }
+    if (baru.parentNotes.length) showToast('Ada catatan baru dari orang tua.', 'info');
+  } catch (e) {}
+}, 30000);
 wrap('navigateTo', p => { if (p === 'formulir') isiForm(); if (p === 'penuh') $('penuh-sel').value = state.settings.penuh ? '1' : '0'; });
 
 wrap('renderOrtuPage', () => {
