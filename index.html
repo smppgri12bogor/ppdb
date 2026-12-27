@@ -303,7 +303,7 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span id="topbar-tahun-badge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold">
-            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA </span>
+            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA 2027/2028</span>
           </span>
           <button id="btn-topbar-new" onclick="quickNewStudent()" class="btn-primary px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
@@ -1235,7 +1235,7 @@
       document.getElementById('dark-mode-icon').textContent = state.settings.dark ? 'light_mode' : 'dark_mode';
       document.getElementById('sidebar-school-name').textContent = state.settings.nama_sekolah;
       document.getElementById('sidebar-activity-name').textContent = 'PPDB ' + state.settings.tahun_ajaran;
-      document.getElementById('gate-school-label').textContent = state.settings.nama_sekolah;
+      document.getElementById('gate-school-label').textContent = state.settings.nama_sekolah + ' • Satu form masuk untuk semua akun';
       document.getElementById('topbar-tahun-badge').innerHTML = `<span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA ${state.settings.tahun_ajaran}</span>`;
 
       const logoHtml = state.settings.logo
