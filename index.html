@@ -198,31 +198,37 @@
 
   <!-- GATE TUNGGAL: MASUKKAN KODE -->
 <div id="auth-gate" class="fixed inset-0 z-[900] flex items-center justify-center p-4 bg-[var(--bg-app)]">
-  <div class="app-card w-full max-w-md p-6 sm:p-8 shadow-xl space-y-6 rounded-3xl">
-    <div class="text-center space-y-2">
-      <p class="text-xs text-ink-muted" id="gate-school-label">Satu form masuk untuk Super Admin, Panitia, Bendahara, dan Orang Tua</p>
-    </div>
-    
-    <form onsubmit="event.preventDefault(); submitAccessCode();" class="space-y-4">
-      <div>
+  <div class="app-card relative w-[340px] h-[340px] sm:w-[390px] sm:h-[390px] rounded-full aspect-square shadow-2xl border border-black/10 flex flex-col items-center justify-center px-10 py-12 text-center overflow-hidden">
+    <!-- Ring dekoratif halus di tepi lingkaran -->
+    <div class="pointer-events-none absolute inset-2.5 rounded-full border border-current/10"></div>
+
+    <div class="relative z-10 w-full max-w-[250px] space-y-4">
+      <div class="space-y-1.5">
+        <p class="text-[11px] leading-snug text-ink-muted" id="gate-school-label">
+          Satu form masuk untuk Super Admin, Panitia, Bendahara, dan Orang Tua
+        </p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); submitAccessCode();" class="space-y-3">
         <div class="relative flex items-center">
-          <span class="material-symbols-outlined absolute left-4 text-ink-muted text-[20px]">key</span>
-          <input 
-            id="gate-code-input" 
-            required 
-            autocomplete="off" 
-            placeholder="kode..." 
-            class="app-input w-full pl-11 pr-4 py-2.5 rounded-full text-center font-mono tracking-wider font-semibold" 
+          <span class="material-symbols-outlined pointer-events-none absolute left-3.5 text-ink-muted text-[19px]">key</span>
+          <input
+            id="gate-code-input"
+            required
+            autocomplete="off"
+            placeholder="kode..."
+            class="app-input !rounded-full w-full pl-10 pr-4 py-2.5 text-sm text-center font-mono tracking-wider font-semibold"
           />
         </div>
-      </div>
-      
-      <button 
-        type="submit" 
-        class="btn-primary w-full py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-2">
-        <span class="material-symbols-outlined text-[18px]">login</span> MASUK
-      </button>
-    </form>
+
+        <button
+          type="submit"
+          class="btn-primary !rounded-full w-full py-2.5 px-5 text-sm inline-flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"
+        >
+          <span class="material-symbols-outlined text-[18px]">login</span> MASUK
+        </button>
+      </form>
+    </div>
   </div>
 </div>
 
