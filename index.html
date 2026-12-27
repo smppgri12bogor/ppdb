@@ -197,27 +197,34 @@
   </div>
 
   <!-- GATE TUNGGAL: MASUKKAN KODE -->
-  <div id="auth-gate" class="fixed inset-0 z-[900] flex items-center justify-center p-4 bg-[var(--bg-app)]">
-    <div class="app-card w-full max-w-md p-6 sm:p-8 shadow-xl space-y-6">
-      <div class="text-center space-y-2">
-        <div id="gate-logo-wrap" class="w-14 h-14 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center font-display text-2xl font-bold shadow-md overflow-hidden">P</div>
-        
-      </div>
-      <form onsubmit="event.preventDefault(); submitAccessCode();" class="space-y-4">
-        <div>
-          
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-muted text-[20px]">key</span>
-            <input id="gate-code-input" required autocomplete="off" placeholder="kode..." class="app-input pl-10 text-center font-mono tracking-wider font-semibold" />
-          </div>
-        </div>
-        <button type="submit" class="btn-primary w-full py-2.5 text-sm inline-flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[18px]">login</span> MASUK
-        </button>
-      </form>
-     
+<div id="auth-gate" class="fixed inset-0 z-[900] flex items-center justify-center p-4 bg-[var(--bg-app)]">
+  <div class="app-card w-full max-w-md p-6 sm:p-8 shadow-xl space-y-6 rounded-3xl">
+    <div class="text-center space-y-2">
+      <p class="text-xs text-ink-muted" id="gate-school-label">Satu form masuk untuk Super Admin, Panitia, Bendahara, dan Orang Tua</p>
     </div>
+    
+    <form onsubmit="event.preventDefault(); submitAccessCode();" class="space-y-4">
+      <div>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-4 text-ink-muted text-[20px]">key</span>
+          <input 
+            id="gate-code-input" 
+            required 
+            autocomplete="off" 
+            placeholder="kode..." 
+            class="app-input w-full pl-11 pr-4 py-2.5 rounded-full text-center font-mono tracking-wider font-semibold" 
+          />
+        </div>
+      </div>
+      
+      <button 
+        type="submit" 
+        class="btn-primary w-full py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">login</span> MASUK
+      </button>
+    </form>
   </div>
+</div>
 
   <!-- Mobile Backdrop Drawer -->
   <div id="mobile-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
@@ -2564,7 +2571,7 @@ const kirim = () => antre = antre.then(async () => {
   const dels = Object.keys(base).filter(k => !(k in now)).map(k => k.split('|'));
   if (!ups.length && !dels.length) return;
   try { const r = await api({ v2:'push', code:kode, ups, dels }); if (!r.ok) throw r; base = now; }
-  catch (e) { showToast('Gagal menyimpan ke Spreadsheet. Akan dicoba lagi saat ada perubahan.', 'error'); }
+  catch (e) { showToast('Gagal menyimpan . Akan dicoba lagi saat ada perubahan.', 'error'); }
 });
 window.saveState = () => {
   try { if (!tamu) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Penyimpanan browser penuh'); }
@@ -2608,7 +2615,7 @@ window.submitAccessCode = async () => {
   if (!c) return showToast('Masukkan kode akses terlebih dahulu.', 'error');
   showToast('Memeriksa kode...', 'info');
   try { const r = await tarik(c); if (r.penuh) return pesan(PENUH); if (!r.ok) return showToast(r.error, 'error'); $('gate-code-input').value = ''; masuk(r); }
-  catch (e) { showToast('Tidak dapat terhubung ke Spreadsheet.', 'error'); }
+  catch (e) { showToast('Tidak dapat terhubung .', 'error'); }
 };
 wrap('logoutSession', () => { ready = false; base = {}; if (tamu) { tamu = false; loadState(); } });
 
@@ -2624,7 +2631,7 @@ $('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" cl
 
 $('gate-code-input').insertAdjacentHTML('beforebegin', '');
 const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
-label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">BUAT ANTRIAN</button>');
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">Belum punya kode klik disini..!</button>');
 $('btn-antri').onclick = async e => {
   e.target.disabled = true;
   try {
@@ -2728,7 +2735,7 @@ wrap('renderAccountsPage', () => {
 });
 window.addEventListener('DOMContentLoaded', async () => {
   if (!activeSession?.code) return;
-  try { const r = await proses(() => tarik(activeSession.code)); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk Spreadsheet.', 'error'); }
+  try { const r = await proses(() => tarik(activeSession.code)); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk .', 'error'); }
 });
 })();
 </script>
