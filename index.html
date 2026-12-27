@@ -2484,19 +2484,19 @@ window.cetakRincian = id => {
   if (!s || !boleh('rincian')) return;
   const total = getTotalTagihan(), paid = getStudentPaid(id);
   const tgl = new Date((st.tanggal_surat || todayISO()) + 'T00:00').toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
-  const tabel = (h, rows) => `<table border="1" style="width:100%;border-collapse:collapse;margin:8px 0"><tr>${h.map(x => `<th style="padding:4px">${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(x => `<td style="padding:4px">${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`;
-  const fees = (st.fees || []).map(f => { const p = getItemPaid(id, f.name); return [f.name, formatRp(f.amount), formatRp(p), formatRp(Math.max(0, f.amount - p)), p >= f.amount ? 'Lunas' : p ? 'Cicilan' : 'Belum Bayar']; }).sort((a, b) => (a[4] === 'Lunas') - (b[4] === 'Lunas'));
-  const trx = state.payments.filter(p => p.studentId === id).map(p => [p.id, p.date, p.item, p.labelCicilan || '-', p.method, formatRp(p.amount)]);
+  const td = (x, r) => `<td style="border:1px solid #000;padding:5px 7px;text-align:${r ? 'right' : 'left'}">${x}</td>`;
+  const fees = (st.fees || []).map(f => { const p = getItemPaid(id, f.name); return { n:f.name, a:Number(f.amount), p, s:Math.max(0, f.amount - p), k: p >= f.amount ? 'Lunas' : p ? 'Cicilan' : 'Belum Bayar' }; }).sort((a, b) => (a.k === 'Lunas') - (b.k === 'Lunas'));
+  const siswa = [['Nama', s.nama], ['No. Daftar', s.id], ['NISN', s.nisn || '-'], ['NIK', s.nik || '-'], ['Asal Sekolah', s.asal_sekolah || '-']];
+  const tSiswa = `<table style="width:100%;border-collapse:collapse;margin:8px 0">${siswa.map(([a, b]) => `<tr>${td('<b>' + a + '</b>')}${td(esc(b))}</tr>`).join('')}</table>`;
+  const tBiaya = `<table style="width:100%;border-collapse:collapse;margin:12px 0"><tr style="background:#eee;font-weight:bold">${['No','Item','Tagihan','Dibayar','Sisa','Status'].map(x => td(x)).join('')}</tr>${fees.map((f, i) => `<tr>${td(i + 1)}${td(esc(f.n))}${td(formatRp(f.a), 1)}${td(formatRp(f.p), 1)}${td(formatRp(f.s), 1)}${td(f.k)}</tr>`).join('')}<tr style="font-weight:bold"><td colspan="2" style="border:1px solid #000;padding:5px 7px">TOTAL</td>${td(formatRp(total), 1)}${td(formatRp(paid), 1)}${td(formatRp(Math.max(0, total - paid)), 1)}${td('')}</tr></table>`;
   document.body.className = 'print-a4';
   $('print-area').innerHTML = `<div style="font-size:12px;line-height:1.5;color:#000">
   ${st.kop ? `<img src="${st.kop}" style="width:100%;max-height:110px;object-fit:contain">` : `<div style="text-align:center;border-bottom:3px double #000;padding-bottom:8px"><b style="font-size:18px">${esc(st.nama_sekolah)}</b><br>${esc(st.alamat)}<br>Telp: ${esc(st.telepon)} | ${esc(st.email)}</div>`}
   <h3 style="text-align:center;text-decoration:underline;margin:14px 0">SURAT PEMBERITAHUAN RINCIAN PEMBAYARAN</h3>
   <p>Kepada Yth.<br>Orang Tua/Wali dari <b>${esc(s.nama)}</b><br>di Tempat</p>
   <p>Dengan hormat, bersama surat ini kami sampaikan rincian pembayaran ${esc(st.kegiatan)} untuk peserta didik berikut:</p>
-  <p>Nama: ${esc(s.nama)}<br>No. Daftar: ${esc(s.id)}<br>NISN / NIK: ${esc(s.nisn || '-')} / ${esc(s.nik || '-')}<br>Asal Sekolah: ${esc(s.asal_sekolah || '-')}</p>
-  ${tabel(['Item','Tagihan','Dibayar','Sisa','Status'], fees)}
-  <p><b>Total: ${formatRp(total)} | Dibayar: ${formatRp(paid)} | Sisa: ${formatRp(Math.max(0, total - paid))}</b></p>
-  ${trx.length ? tabel(['Kwitansi','Tanggal','Item','Keterangan','Metode','Nominal'], trx) : '<p>Belum ada transaksi.</p>'}
+  ${tSiswa}
+  ${tBiaya}
   <p>Apabila terdapat sisa tagihan, mohon dapat diselesaikan sesuai ketentuan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
   <div style="margin:28px 0 0 auto;width:230px;text-align:center">${esc(st.kota)}, ${tgl}<br>Ketua / Panitia PPDB,<div style="height:65px">${st.ttd ? `<img src="${st.ttd}" style="height:60px">` : ''}</div><b><u>${esc(st.panitia)}</u></b></div></div>`;
   setTimeout(() => { window.print(); document.body.className = ''; }, 150);
@@ -2672,7 +2672,8 @@ window.saveStudentForm = async () => {
   if (isi) state.parentNotes.push({ id:'N-' + Date.now(), studentId:s.id, text:isi, from:'Panitia', date:new Date().toLocaleString('id-ID') });
   saveState();
 };
-wrap('saveItemPayment', () => { const p = state.payments.at(-1); if (p && !p.unik) { p.id += '-' + Date.now().toString(36).slice(-4); p.unik = 1; saveState(); renderPaymentPage(); } });
+const bayarAsli = window.saveItemPayment;
+window.saveItemPayment = (...a) => { const n = state.payments.length; bayarAsli(...a); if (state.payments.length > n) { state.payments.at(-1).id += '-' + Date.now().toString(36).slice(-4); saveState(); renderPaymentPage(); } };
 
 const bolehBukti = () => (state.settings.izin || {}).bukti === false || isSuperAdmin();
 $('student-form').insertAdjacentHTML('beforeend', '<div id="x-bukti" class="app-card p-5 space-y-2"><b class="text-sm">Foto bukti pembayaran</b><input type="file" accept="image/*" class="app-input text-xs" onchange="handleStudentDocUpload(event,\'bukti\')"><img id="x-bukti-img" class="max-h-40"></div><div id="x-note" class="app-card p-5 space-y-2"></div>');
