@@ -200,24 +200,23 @@
   <div id="auth-gate" class="fixed inset-0 z-[900] flex items-center justify-center p-4 bg-[var(--bg-app)]">
     <div class="app-card w-full max-w-md p-6 sm:p-8 shadow-xl space-y-6">
       <div class="text-center space-y-2">
-        <!-- <div id="gate-logo-wrap" class="w-14 h-14 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center font-display text-2xl font-bold shadow-md overflow-hidden">P</div> -->
+        <div id="gate-logo-wrap" class="w-14 h-14 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center font-display text-2xl font-bold shadow-md overflow-hidden"></div>
         <!-- <h1 class="font-display text-2xl font-bold">Masukkan Kode</h1> -->
         <p class="text-xs text-ink-muted" id="gate-school-label">Satu form masuk untuk Super Admin, Panitia, Bendahara, dan Orang Tua</p>
       </div>
       <form onsubmit="event.preventDefault(); submitAccessCode();" class="space-y-4">
         <div>
-         
+          
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-muted text-[20px]">key</span>
             <input id="gate-code-input" required autocomplete="off" placeholder="kode..." class="app-input pl-10 text-center font-mono tracking-wider font-semibold" />
           </div>
         </div>
         <button type="submit" class="btn-primary w-full py-2.5 text-sm inline-flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[18px]">login</span> Masuk
+          <span class="material-symbols-outlined text-[18px]">login</span> Masuk Aplikasi
         </button>
       </form>
       
-  </div>
 
   <!-- Mobile Backdrop Drawer -->
   <div id="mobile-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
@@ -229,8 +228,8 @@
         <div class="flex items-center gap-3 overflow-hidden">
           <div id="sidebar-logo-wrap" class="w-9 h-9 rounded-app-sm bg-primary text-white flex items-center justify-center shrink-0 overflow-hidden font-display font-bold text-lg"><span>P</span></div>
           <div class="sidebar-brand-text truncate">
-            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">SMPN 1 Harapan</div>
-            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB 2027/2028</div>
+            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">PHELAS</div>
+            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB</div>
           </div>
         </div>
         <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-1.5 rounded-app-sm hover:bg-surface-alt text-ink-muted">
@@ -304,7 +303,7 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span id="topbar-tahun-badge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold">
-            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA 2027/2028</span>
+            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA </span>
           </span>
           <button id="btn-topbar-new" onclick="quickNewStudent()" class="btn-primary px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
@@ -2634,7 +2633,7 @@ $('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" cl
 
 $('gate-code-input').insertAdjacentHTML('beforebegin', '');
 const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
-label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">Belum punya kode klik disini...!</button>');
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">BUAT ANTRIAN</button>');
 $('btn-antri').onclick = async e => {
   e.target.disabled = true;
   try {
