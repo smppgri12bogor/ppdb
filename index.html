@@ -2554,9 +2554,11 @@ const pesan = (t, ok) => { document.body.insertAdjacentHTML('beforeend', `<div s
 const PENUH = 'MAAFKAN KAMI..SUDAH TIDAK MENERIMA PENDAFTARAN KARENA SUDAH MEMENUHI KUOTA';
 let tamu = false, base = {}, ready = false, kode = '', timer, antre = Promise.resolve();
 
+let simpanan = [];
 const peta = () => {
+  if (state.expenses) simpanan = state.expenses; else state.expenses = simpanan;
   const m = {}, add = (k, o) => m[k + '|' + o.id] = JSON.stringify(o);
-  ['students','payments','accounts','parentNotes'].forEach(k => (state[k] || []).forEach(o => add(k, o)));
+  ['students','payments','accounts','parentNotes','expenses'].forEach(k => (state[k] || []).forEach(o => add(k, o)));
   Object.entries(state.parentDocs || {}).forEach(([id, d]) => add('parentDocs', { ...d, id }));
   const { gas_url, dark, ...s } = state.settings; add('settings', { ...s, id:'settings' });
   return m;
@@ -2599,7 +2601,7 @@ async function tarik(code) {
   kode = code;
   tamu = !r.akun;
   const d = r.data, staf = !!r.akun, awal = staf && r.kosong;
-  ['students','payments','accounts','parentNotes'].forEach(k => { if (d[k] && !(awal && !d[k].length)) state[k] = d[k]; });
+  ['students','payments','accounts','parentNotes','expenses'].forEach(k => { if (d[k] && !(awal && !d[k].length)) state[k] = d[k]; });
   if (!awal) state.parentDocs = Object.fromEntries((d.parentDocs || []).map(x => [x.id, x]));
   if (d.settings[0]) { const { id, ...s } = d.settings[0]; state.settings = { ...state.settings, ...s }; }
   state.students.forEach(s => s.docs = s.docs || {});
@@ -2808,6 +2810,101 @@ const logoPublik = async () => {
   } catch (e) {}
 };
 window.addEventListener('DOMContentLoaded', () => { if (!activeSession) logoPublik(); });
+})();
+</script>
+<script>
+// ===== Statistik tambahan, Pengeluaran, Keluar, Hapus Semua =====
+(() => {
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const wrap = (n, after) => { const f = window[n]; window[n] = (...a) => { const r = f(...a); after(...a); return r; }; };
+const boleh = k => (state.settings.izin || {})[k] === false || isSuperAdmin();
+const rp = v => formatRp(v);
+wrap('loadState', () => { try { state.expenses = JSON.parse(localStorage.getItem(STORAGE_KEY))?.expenses || []; } catch (e) { state.expenses = []; } });
+
+// 1. Statistik
+const hitung = a => a.reduce((m, v) => (m[v || 'Belum diisi'] = (m[v || 'Belum diisi'] || 0) + 1, m), {});
+const rentang = (v, batas, satuan) => { if (v === '' || v == null || isNaN(v)) return ''; let bawah = 0; for (const x of batas) { if (v < x) return bawah ? `${bawah}–${x - 1} ${satuan}` : `< ${x} ${satuan}`; bawah = x; } return `≥ ${bawah} ${satuan}`; };
+const usia = t => t ? Math.floor((Date.now() - new Date(t)) / 31557600000) : '';
+wrap('renderDashboard', () => {
+  $('x-stat')?.remove();
+  const s = state.students, f = k => hitung(s.map(x => x[k]));
+  const data = { 'Usia': hitung(s.map(x => usia(x.tanggal_lahir) === '' ? '' : usia(x.tanggal_lahir) + ' tahun')), 'Penerima KPS/PKH': f('kps'), 'Penerima KIP': f('kip'),
+    'Pendidikan Ayah': f('ayah_pendidikan'), 'Pendidikan Ibu': f('ibu_pendidikan'), 'Pekerjaan Ayah': f('ayah_pekerjaan'), 'Pekerjaan Ibu': f('ibu_pekerjaan'), 'Penghasilan Ayah': f('ayah_penghasilan'), 'Penghasilan Ibu': f('ibu_penghasilan'),
+    'Tinggi Badan': hitung(s.map(x => rentang(parseFloat(x.tb), [130,140,150,160,170], 'cm'))), 'Berat Badan': hitung(s.map(x => rentang(parseFloat(x.bb), [30,40,50,60,70], 'kg'))) };
+  $('page-dashboard').insertAdjacentHTML('beforeend', `<div id="x-stat" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">${Object.entries(data).map(([t, m]) => `<div class="app-card p-4 space-y-2"><h3 class="font-display font-bold text-sm">${t}</h3>${Object.entries(m).map(([k, n]) => `<div class="text-xs"><div class="flex justify-between gap-2"><span>${esc(k)}</span><b>${n}</b></div><div class="h-1.5 rounded-full bg-surface-alt"><div class="h-1.5 rounded-full bg-primary" style="width:${n / s.length * 100}%"></div></div></div>`).join('')}</div>`).join('')}</div>`);
+});
+
+// 4. Pengeluaran
+ROLE_PERMISSIONS.super_admin.push('pengeluaran'); ROLE_PERMISSIONS.bendahara.push('pengeluaran');
+PAGE_TITLES.pengeluaran = 'Pengeluaran';
+const tombol = (setelah, ikon, teks) => { const acuan = document.querySelector(`.nav-item[data-page="${setelah}"]`), b = acuan.cloneNode(false); b.innerHTML = `<span class="material-symbols-outlined">${ikon}</span><span>${teks}</span>`; acuan.after(b); return b; };
+const np = tombol('rekap', 'account_balance_wallet', 'Pengeluaran'); np.dataset.page = 'pengeluaran'; np.onclick = () => navigateTo('pengeluaran');
+// 2. Keluar tepat di bawah PENUH
+const keluar = tombol('penuh', 'logout', 'Keluar'); keluar.removeAttribute('data-page'); keluar.classList.remove('nav-item','hidden','active'); keluar.classList.add('flex','items-center','gap-3','w-full','px-3','py-2','text-sm','text-rose-600'); keluar.onclick = () => logoutSession();
+document.querySelector('#sidebar button[title="Keluar"]')?.classList.add('hidden');
+
+const inp = (id, type, ph) => `<input id="${id}" type="${type}" placeholder="${ph}" class="app-input text-xs">`;
+const btn = (t, fn, c = 'btn-soft') => `<button type="button" class="${c} px-3 py-2 text-xs" onclick="${fn}">${t}</button>`;
+$('page-pengaturan').insertAdjacentHTML('beforebegin', `<section id="page-pengeluaran" class="app-page hidden space-y-5">
+<div id="pg-ringkas" class="grid sm:grid-cols-3 gap-3"></div>
+<div class="app-card p-4 space-y-2"><h3 class="font-display font-bold">Catatan Pengeluaran</h3><input type="hidden" id="pg-id"><div class="grid sm:grid-cols-4 gap-2">${inp('pg-tgl','date','')}${inp('pg-item','text','Item pengeluaran')}${inp('pg-nom','number','Nominal')}${inp('pg-cat','text','Catatan')}</div>${btn('Simpan Pengeluaran','pgSimpan()','btn-primary')}</div>
+<div class="app-card p-4 space-y-3"><div id="pg-filter" class="grid sm:grid-cols-3 gap-2"><label class="text-xs">Dari tanggal${inp('pg-dari','date','')}</label><label class="text-xs">Sampai tanggal${inp('pg-sampai','date','')}</label><label class="text-xs">Item<select id="pg-pilih" class="app-input text-xs"></select></label></div>
+<div class="flex flex-wrap gap-2">${btn('Cetak 80mm',"pgCetak('80mm')")}${btn('Cetak A4',"pgCetak('A4')")}${btn('ToExcel','pgExcel()','btn-primary')}<span id="pg-hapus">${btn('Hapus Semua','pgHapusSemua()','btn-outline')}</span></div>
+<div id="pg-item-tabel" class="overflow-x-auto"></div><div id="pg-tabel" class="overflow-x-auto"></div></div></section>`);
+['pg-dari','pg-sampai','pg-pilih'].forEach(i => $(i).onchange = () => pgIsi());
+
+const semua = () => [
+  ...state.payments.map(p => ({ tgl:p.date, jenis:'Pendapatan', item:p.item, ket:state.students.find(s => s.id === p.studentId)?.nama || '-', nom:Number(p.amount) })),
+  ...(state.expenses || []).map(e => ({ id:e.id, tgl:e.tanggal, jenis:'Pengeluaran', item:e.item, ket:e.catatan || '', nom:Number(e.amount) }))];
+const saring = () => { const f = boleh('peng_filter'), a = f ? $('pg-dari').value : '', b = f ? $('pg-sampai').value : '', it = f ? $('pg-pilih').value : ''; return semua().filter(r => (!a || r.tgl >= a) && (!b || r.tgl <= b) && (!it || r.item === it)).sort((x, y) => String(x.tgl).localeCompare(y.tgl)); };
+const jumlah = (r, j) => r.reduce((t, x) => t + (x.jenis === j ? x.nom : 0), 0);
+const tabel = (kepala, isi) => `<table style="width:100%;border-collapse:collapse" class="text-xs"><tr>${kepala.map(x => `<th style="border:1px solid #999;padding:4px">${x}</th>`).join('')}</tr>${isi.map(r => `<tr>${r.map(x => `<td style="border:1px solid #999;padding:4px">${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const perItem = r => tabel(['Item','Pendapatan','Pengeluaran'], [...new Set(r.map(x => x.item))].map(i => { const y = r.filter(x => x.item === i); return [esc(i), rp(jumlah(y, 'Pendapatan')), rp(jumlah(y, 'Pengeluaran'))]; }));
+const rincian = (r, aksi) => tabel(['Tanggal','Jenis','Item','Keterangan','Nominal', ...(aksi ? ['Aksi'] : [])], r.map(x => [esc(x.tgl), x.jenis, esc(x.item), esc(x.ket), rp(x.nom), ...(aksi ? [x.id ? btn('Edit', `pgEdit('${esc(x.id)}')`) + ' ' + btn('Hapus', `pgHapus('${esc(x.id)}')`, 'btn-outline') : ''] : [])]));
+window.pgIsi = () => {
+  const pilih = $('pg-pilih').value;
+  $('pg-pilih').innerHTML = '<option value="">Semua Item</option>' + [...new Set(semua().map(x => x.item))].map(i => `<option ${i === pilih ? 'selected' : ''}>${esc(i)}</option>`).join('');
+  const r = saring(), m = jumlah(r, 'Pendapatan'), k = jumlah(r, 'Pengeluaran');
+  $('pg-ringkas').innerHTML = [['Pendapatan', m], ['Pengeluaran', k], ['Saldo', m - k]].map(([t, v]) => `<div class="app-card p-4"><div class="text-xs text-ink-muted">${t}</div><b class="text-lg">${rp(v)}</b></div>`).join('');
+  $('pg-filter').classList.toggle('hidden', !boleh('peng_filter'));
+  $('pg-item-tabel').innerHTML = boleh('peng_filter') ? perItem(r) : '';
+  $('pg-tabel').innerHTML = rincian(r, boleh('peng_aksi'));
+  $('pg-hapus').classList.toggle('hidden', !boleh('peng_aksi'));
+};
+window.pgSimpan = () => {
+  const lama = $('pg-id').value, e = { id: lama || 'EX-' + Date.now(), tanggal: $('pg-tgl').value || todayISO(), item: $('pg-item').value.trim(), amount: Number($('pg-nom').value), catatan: $('pg-cat').value.trim(), petugas: activeSession.name };
+  if (!e.item || !(e.amount > 0)) return showToast('Isi item dan nominal.', 'error');
+  state.expenses = [...(state.expenses || []).filter(x => x.id !== e.id), e];
+  ['pg-id','pg-tgl','pg-item','pg-nom','pg-cat'].forEach(i => $(i).value = ''); saveState(); pgIsi(); showToast('Pengeluaran disimpan.');
+};
+window.pgEdit = id => { const e = state.expenses.find(x => x.id === id); $('pg-id').value = id; $('pg-tgl').value = e.tanggal; $('pg-item').value = e.item; $('pg-nom').value = e.amount; $('pg-cat').value = e.catatan || ''; $('pg-item').focus(); };
+window.pgHapus = id => { if (!boleh('peng_aksi') || !confirm('Hapus pengeluaran ini?')) return; state.expenses = state.expenses.filter(x => x.id !== id); saveState(); pgIsi(); };
+window.pgHapusSemua = () => { if (!boleh('peng_aksi') || !confirm('Hapus SEMUA catatan pengeluaran? Pendapatan tidak ikut terhapus.')) return; state.expenses = []; saveState(); pgIsi(); };
+window.pgExcel = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(saring().map(({ id, tgl, jenis, item, ket, nom }) => ({ Tanggal:tgl, Jenis:jenis, Item:item, Keterangan:ket, Nominal:nom }))), 'Keuangan'); XLSX.writeFile(wb, `Keuangan_${todayISO()}.xlsx`); };
+window.pgCetak = ukuran => {
+  const r = saring(), st = state.settings, m = jumlah(r, 'Pendapatan'), k = jumlah(r, 'Pengeluaran'), kecil = ukuran === '80mm';
+  const periode = boleh('peng_filter') && ($('pg-dari').value || $('pg-sampai').value) ? `${$('pg-dari').value || 'awal'} s/d ${$('pg-sampai').value || 'sekarang'}` : 'Semua tanggal';
+  const ringkas = `<p><b>Pendapatan: ${rp(m)}<br>Pengeluaran: ${rp(k)}<br>Saldo: ${rp(m - k)}</b></p>`;
+  const isi = kecil ? r.map(x => `<div>${esc(x.tgl)} ${x.jenis === 'Pendapatan' ? '(+)' : '(-)'} ${esc(x.item)}<br><div style="text-align:right">${rp(x.nom)}</div></div>`).join('') + '<hr>' + ringkas
+    : perItem(r) + '<br>' + rincian(r) + ringkas + `<div style="margin-left:auto;width:230px;text-align:center">${esc(st.kota)}, ${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}<br>Ketua / Panitia PPDB,<br><br><br><b><u>${esc(st.panitia)}</u></b></div>`;
+  document.body.appendChild($('print-area'));
+  $('print-area').innerHTML = `<div style="color:#000;font-size:${kecil ? 10 : 12}px"><div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px"><b>${esc(st.nama_sekolah)}</b><br>${esc(st.alamat)}</div><h3 style="text-align:center">LAPORAN PENDAPATAN DAN PENGELUARAN<br><small>Periode: ${esc(periode)}</small></h3>${isi}</div>`;
+  document.body.className = 'print-a4';
+  document.head.insertAdjacentHTML('beforeend', `<style id="css-lap">@media print{@page{size:${kecil ? '80mm auto' : 'A4'};margin:${kecil ? '3mm' : '12mm'}}body>*:not(#print-area){display:none!important}body.print-a4 #print-area{width:${kecil ? '72mm' : '100%'}!important;padding:0!important}}</style>`);
+  setTimeout(() => { window.print(); $('css-lap').remove(); document.body.className = ''; }, 300);
+};
+wrap('navigateTo', p => { if (p === 'pengeluaran') pgIsi(); });
+
+// 3. Hapus Semua pendaftar
+wrap('renderAccountsPage', () => $('x-daftar').querySelector('h3').insertAdjacentHTML('afterend', '<button class="btn-outline px-3 py-1.5 text-xs text-rose-500 mb-2" onclick="hapusSemuaPendaftar()">Hapus Semua</button>'));
+window.hapusSemuaPendaftar = async () => {
+  if (!isSuperAdmin() || !await showConfirm('Hapus Semua Pendaftar?', `${state.students.length} pendaftar beserta pembayaran, berkas, dan catatannya akan dihapus permanen.`)) return;
+  state.students = []; state.payments = []; state.parentDocs = {}; state.parentNotes = []; saveState(); renderAccountsPage(); showToast('Semua pendaftar dihapus.', 'info');
+};
+
+// 5. Izin Akses
+wrap('renderSettingsPage', () => Object.entries({ peng_aksi:'Pengeluaran: Edit, Hapus & Hapus Semua hanya Super Admin', peng_filter:'Pengeluaran: per item, tanggal & rentang hanya Super Admin' }).forEach(([k, t]) => $('izin-card').insertAdjacentHTML('beforeend', `<label class="flex justify-between items-center gap-3 text-xs">${t}<select class="app-input text-xs" style="width:auto" onchange="setIzin('${k}', this.value)"><option value="1">Aktif</option><option value="0" ${(state.settings.izin || {})[k] === false ? 'selected' : ''}>Tidak Aktif</option></select></label>`)));
 })();
 </script>
 </body>
