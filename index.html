@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PPDB</title>
+  <title>PPDB / SPMB Modern — Standar Dapodik 2027</title>
 
   <!-- Fonts: Instrument Sans & Alata -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -229,8 +229,8 @@
         <div class="flex items-center gap-3 overflow-hidden">
           <div id="sidebar-logo-wrap" class="w-9 h-9 rounded-app-sm bg-primary text-white flex items-center justify-center shrink-0 overflow-hidden font-display font-bold text-lg"><span>P</span></div>
           <div class="sidebar-brand-text truncate">
-            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">SEKOLAH</div>
-            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB</div>
+            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">SMPN 1 Harapan</div>
+            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB 2027/2028</div>
           </div>
         </div>
         <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-1.5 rounded-app-sm hover:bg-surface-alt text-ink-muted">
@@ -245,7 +245,7 @@
         </button>
         <button data-page="formulir" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">edit_document</span>
-          <span class="nav-label">Formulir</span>
+          <span class="nav-label">Formulir Dapodik 2027</span>
         </button>
         <button data-page="pendaftar" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">groups</span>
@@ -299,7 +299,7 @@
           </button>
           <div class="min-w-0">
             <h1 id="page-title" class="font-display font-bold text-lg sm:text-xl truncate">Dashboard & Statistik</h1>
-            <p class="text-[11px] text-ink-muted hidden sm:block truncate">Sistem Penerimaan Peserta Didik Baru • </p>
+            <p class="text-[11px] text-ink-muted hidden sm:block truncate">Sistem Penerimaan Peserta Didik Baru • Standar Dapodik 2027</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -2564,7 +2564,7 @@ const kirim = () => antre = antre.then(async () => {
   const dels = Object.keys(base).filter(k => !(k in now)).map(k => k.split('|'));
   if (!ups.length && !dels.length) return;
   try { const r = await api({ v2:'push', code:kode, ups, dels }); if (!r.ok) throw r; base = now; }
-  catch (e) { showToast('Gagal menyimpan . Akan dicoba lagi saat ada perubahan.', 'error'); }
+  catch (e) { showToast('Gagal menyimpan ke Spreadsheet. Akan dicoba lagi saat ada perubahan.', 'error'); }
 });
 window.saveState = () => {
   try { if (!tamu) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Penyimpanan browser penuh'); }
@@ -2618,7 +2618,7 @@ window.submitAccessCode = async () => {
   if (!c) return showToast('Masukkan kode akses terlebih dahulu.', 'error');
   showToast('Memeriksa kode...', 'info');
   try { const r = await tarik(c); if (r.penuh) return pesan(PENUH); if (!r.ok) return showToast(r.error, 'error'); $('gate-code-input').value = ''; masuk(r); }
-  catch (e) { showToast('Tidak dapat terhubung.', 'error'); }
+  catch (e) { showToast('Tidak dapat terhubung ke Spreadsheet.', 'error'); }
 };
 wrap('logoutSession', () => { ready = false; base = {}; if (tamu) { tamu = false; loadState(); } });
 
@@ -2738,7 +2738,7 @@ wrap('renderAccountsPage', () => {
 });
 window.addEventListener('DOMContentLoaded', async () => {
   if (!activeSession?.code) return;
-  try { const r = await proses(() => tarik(activeSession.code)); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk.', 'error'); }
+  try { const r = await proses(() => tarik(activeSession.code)); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk Spreadsheet.', 'error'); }
 });
 })();
 </script>
