@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PPDB / SPMB Modern — Standar Dapodik 2027</title>
+  <title>PPDB</title>
 
   <!-- Fonts: Instrument Sans & Alata -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -217,13 +217,7 @@
         </button>
       </form>
       <div class="p-3 rounded-app-sm bg-surface-alt border border-line text-[11px] text-ink-muted space-y-1">
-        <div class="font-semibold text-ink">Kode Demo Default:</div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="fillDemoCode('SUP-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">SUP-2027</button>
-          <button type="button" onclick="fillDemoCode('PAN-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">PAN-2027</button>
-          <button type="button" onclick="fillDemoCode('BEN-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">BEN-2027</button>
-          <button type="button" onclick="fillDemoCode('0123456789')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">0123456789 (Ortu)</button>
-        </div>
+        
       </div>
     </div>
   </div>
@@ -238,8 +232,8 @@
         <div class="flex items-center gap-3 overflow-hidden">
           <div id="sidebar-logo-wrap" class="w-9 h-9 rounded-app-sm bg-primary text-white flex items-center justify-center shrink-0 overflow-hidden font-display font-bold text-lg"><span>P</span></div>
           <div class="sidebar-brand-text truncate">
-            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">SMPN 1 Harapan</div>
-            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB 2027/2028</div>
+            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">SEKOLAH</div>
+            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB</div>
           </div>
         </div>
         <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-1.5 rounded-app-sm hover:bg-surface-alt text-ink-muted">
@@ -254,31 +248,31 @@
         </button>
         <button data-page="formulir" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">edit_document</span>
-          <span class="nav-label">Formulir Dapodik 2027</span>
+          <span class="nav-label">Formulir</span>
         </button>
         <button data-page="pendaftar" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">groups</span>
-          <span class="nav-label">Data & Export Dapodik</span>
+          <span class="nav-label">Data</span>
         </button>
         <button data-page="pembayaran" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">receipt_long</span>
-          <span class="nav-label">Pembayaran & Struk</span>
+          <span class="nav-label">Pembayaran</span>
         </button>
         <button data-page="rekap" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">analytics</span>
-          <span class="nav-label">Rekap & Laporan</span>
+          <span class="nav-label">Rekap</span>
         </button>
         <button data-page="ortu" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">family_restroom</span>
-          <span class="nav-label">Portal Orang Tua</span>
+          <span class="nav-label">ORTU</span>
         </button>
         <button data-page="akun" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">manage_accounts</span>
-          <span class="nav-label">Data Akun</span>
+          <span class="nav-label">Akun</span>
         </button>
         <button data-page="pengaturan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">settings</span>
-          <span class="nav-label">Pengaturan Lengkap</span>
+          <span class="nav-label">Atur</span>
         </button>
       </nav>
 
@@ -294,7 +288,7 @@
         </div>
         <button onclick="toggleSidebarCollapse()" class="hidden lg:flex w-full items-center justify-center gap-2 py-2 px-3 rounded-app-sm bg-surface-alt hover:bg-primary-soft hover:text-primary text-xs font-medium text-ink-muted transition-all">
           <span class="material-symbols-outlined text-[18px]" id="collapse-icon">left_panel_close</span>
-          <span class="sidebar-footer-text">Ciutkan Sidebar</span>
+          <span class="sidebar-footer-text">Ciutkan</span>
         </button>
       </div>
     </aside>
@@ -308,12 +302,12 @@
           </button>
           <div class="min-w-0">
             <h1 id="page-title" class="font-display font-bold text-lg sm:text-xl truncate">Dashboard & Statistik</h1>
-            <p class="text-[11px] text-ink-muted hidden sm:block truncate">Sistem Penerimaan Peserta Didik Baru • Standar Dapodik 2027</p>
+            <p class="text-[11px] text-ink-muted hidden sm:block truncate">Sistem Penerimaan Peserta Didik Baru</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span id="topbar-tahun-badge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold">
-            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA 2027/2028</span>
+            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA </span>
           </span>
           <button id="btn-topbar-new" onclick="quickNewStudent()" class="btn-primary px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
