@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PPDB</title>
+  <title>PPDB / SPMB Modern — Standar Dapodik 2027</title>
 
   <!-- Fonts: Instrument Sans & Alata -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -200,22 +200,31 @@
   <div id="auth-gate" class="fixed inset-0 z-[900] flex items-center justify-center p-4 bg-[var(--bg-app)]">
     <div class="app-card w-full max-w-md p-6 sm:p-8 shadow-xl space-y-6">
       <div class="text-center space-y-2">
-        
+        <div id="gate-logo-wrap" class="w-14 h-14 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center font-display text-2xl font-bold shadow-md overflow-hidden">P</div>
+        <h1 class="font-display text-2xl font-bold">Masukkan Kode</h1>
         <p class="text-xs text-ink-muted" id="gate-school-label">Satu form masuk untuk Super Admin, Panitia, Bendahara, dan Orang Tua</p>
       </div>
       <form onsubmit="event.preventDefault(); submitAccessCode();" class="space-y-4">
         <div>
-          
+          <label class="text-xs font-semibold text-ink-muted block mb-1.5">Kode Akses / No. Daftar / NISN</label>
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-muted text-[20px]">key</span>
-            <input id="gate-code-input" required autocomplete="off" placeholder="kode..." class="app-input pl-10 text-center font-mono tracking-wider font-semibold" />
+            <input id="gate-code-input" required autocomplete="off" placeholder="Contoh: SUP-2027 atau NISN" class="app-input pl-10 text-center font-mono tracking-wider font-semibold" />
           </div>
         </div>
         <button type="submit" class="btn-primary w-full py-2.5 text-sm inline-flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-[18px]">login</span> MASUK
+          <span class="material-symbols-outlined text-[18px]">login</span> Masuk Aplikasi
         </button>
       </form>
-     
+      <div class="p-3 rounded-app-sm bg-surface-alt border border-line text-[11px] text-ink-muted space-y-1">
+        <div class="font-semibold text-ink">Kode Demo Default:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="fillDemoCode('SUP-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">SUP-2027</button>
+          <button type="button" onclick="fillDemoCode('PAN-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">PAN-2027</button>
+          <button type="button" onclick="fillDemoCode('BEN-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">BEN-2027</button>
+          <button type="button" onclick="fillDemoCode('0123456789')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">0123456789 (Ortu)</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -229,8 +238,8 @@
         <div class="flex items-center gap-3 overflow-hidden">
           <div id="sidebar-logo-wrap" class="w-9 h-9 rounded-app-sm bg-primary text-white flex items-center justify-center shrink-0 overflow-hidden font-display font-bold text-lg"><span>P</span></div>
           <div class="sidebar-brand-text truncate">
-            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">SEKOLAH</div>
-            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB</div>
+            <div class="font-display font-bold text-base leading-tight truncate" id="sidebar-school-name">SMPN 1 Harapan</div>
+            <div class="text-[11px] text-ink-muted truncate" id="sidebar-activity-name">PPDB 2027/2028</div>
           </div>
         </div>
         <button onclick="toggleMobileDrawer(false)" class="lg:hidden p-1.5 rounded-app-sm hover:bg-surface-alt text-ink-muted">
@@ -245,31 +254,31 @@
         </button>
         <button data-page="formulir" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">edit_document</span>
-          <span class="nav-label">Formulir</span>
+          <span class="nav-label">Formulir Dapodik 2027</span>
         </button>
         <button data-page="pendaftar" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">groups</span>
-          <span class="nav-label">Data</span>
+          <span class="nav-label">Data & Export Dapodik</span>
         </button>
         <button data-page="pembayaran" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">receipt_long</span>
-          <span class="nav-label">Pembayaran</span>
+          <span class="nav-label">Pembayaran & Struk</span>
         </button>
         <button data-page="rekap" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">analytics</span>
-          <span class="nav-label">Rekap</span>
+          <span class="nav-label">Rekap & Laporan</span>
         </button>
         <button data-page="ortu" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">family_restroom</span>
-          <span class="nav-label">ORTU</span>
+          <span class="nav-label">Portal Orang Tua</span>
         </button>
         <button data-page="akun" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">manage_accounts</span>
-          <span class="nav-label">Akun</span>
+          <span class="nav-label">Data Akun</span>
         </button>
         <button data-page="pengaturan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-app-sm text-sm font-medium transition-all">
           <span class="material-symbols-outlined text-[21px]">settings</span>
-          <span class="nav-label">Atur</span>
+          <span class="nav-label">Pengaturan Lengkap</span>
         </button>
       </nav>
 
@@ -285,7 +294,7 @@
         </div>
         <button onclick="toggleSidebarCollapse()" class="hidden lg:flex w-full items-center justify-center gap-2 py-2 px-3 rounded-app-sm bg-surface-alt hover:bg-primary-soft hover:text-primary text-xs font-medium text-ink-muted transition-all">
           <span class="material-symbols-outlined text-[18px]" id="collapse-icon">left_panel_close</span>
-          <span class="sidebar-footer-text">Ciutkan</span>
+          <span class="sidebar-footer-text">Ciutkan Sidebar</span>
         </button>
       </div>
     </aside>
@@ -299,12 +308,12 @@
           </button>
           <div class="min-w-0">
             <h1 id="page-title" class="font-display font-bold text-lg sm:text-xl truncate">Dashboard & Statistik</h1>
-            <p class="text-[11px] text-ink-muted hidden sm:block truncate">Sistem Penerimaan Peserta Didik Baru</p>
+            <p class="text-[11px] text-ink-muted hidden sm:block truncate">Sistem Penerimaan Peserta Didik Baru • Standar Dapodik 2027</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span id="topbar-tahun-badge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-primary text-xs font-semibold">
-            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA</span>
+            <span class="material-symbols-outlined text-[14px]">calendar_month</span><span>TA 2027/2028</span>
           </span>
           <button id="btn-topbar-new" onclick="quickNewStudent()" class="btn-primary px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
@@ -392,7 +401,7 @@
           <div class="app-card p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-lg" id="form-mode-title">Tambah Pendaftar Baru</h2>
-             
+              <p class="text-xs text-ink-muted">Susunan kolom lengkap sesuai standar Excel Dapodik 2027</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="resetStudentForm()" class="btn-outline px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-1">
@@ -2564,18 +2573,29 @@ const kirim = () => antre = antre.then(async () => {
   const dels = Object.keys(base).filter(k => !(k in now)).map(k => k.split('|'));
   if (!ups.length && !dels.length) return;
   try { const r = await api({ v2:'push', code:kode, ups, dels }); if (!r.ok) throw r; base = now; }
-  catch (e) { showToast('Gagal menyimpan . Akan dicoba lagi saat ada perubahan.', 'error'); }
+  catch (e) { showToast('Gagal menyimpan ke Spreadsheet. Akan dicoba lagi saat ada perubahan.', 'error'); }
 });
 window.saveState = () => {
   try { if (!tamu) localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Penyimpanan browser penuh'); }
   clearTimeout(timer); if (activeSession) timer = setTimeout(kirim, 600);
 };
 
-async function foto(o) {
-  for (const k in o) {
-    if (typeof o[k] === 'string' && o[k].startsWith('drive:')) { const r = await api({ v2:'file', code:kode, id:o[k].slice(6) }); if (r.ok) o[k] = r.data; }
-    else if (o[k] && typeof o[k] === 'object') await foto(o[k]);
-  }
+async function foto(o, kunci) {
+  await Promise.all(Object.keys(o).map(async k => {
+    const v = o[k];
+    if (typeof v === 'string' && v.startsWith('drive:')) {
+      const r = await api({ v2:'file', code:kode, id:v.slice(6) }).catch(() => ({}));
+      if (!r.ok || o[k] !== v) return;
+      o[k] = r.data;
+      if (kunci && base[kunci]) base[kunci] = base[kunci].split(JSON.stringify(v)).join(JSON.stringify(r.data));
+    } else if (v && typeof v === 'object') await foto(v, kunci);
+  }));
+}
+// Foto dimuat di belakang layar, satu siswa per giliran
+async function muatFoto() {
+  await foto(state.settings, 'settings|settings'); applyThemeSettings();
+  for (const s of state.students) { if (!ready) return; await foto(s, 'students|' + s.id); }
+  saveState();
 }
 async function tarik(code) {
   ready = false;
@@ -2589,9 +2609,8 @@ async function tarik(code) {
   if (d.settings[0]) { const { id, ...s } = d.settings[0]; state.settings = { ...state.settings, ...s }; }
   state.students.forEach(s => s.docs = s.docs || {});
   base = awal ? {} : peta();
-  await foto(state.students); await foto(state.settings);
-  if (!awal) base = peta();
-  ready = true; applyThemeSettings(); saveState();
+  
+  ready = true; applyThemeSettings(); saveState(); muatFoto();
   return r;
 }
 function masuk(r) {
@@ -2608,7 +2627,7 @@ window.submitAccessCode = async () => {
   if (!c) return showToast('Masukkan kode akses terlebih dahulu.', 'error');
   showToast('Memeriksa kode...', 'info');
   try { const r = await tarik(c); if (r.penuh) return pesan(PENUH); if (!r.ok) return showToast(r.error, 'error'); $('gate-code-input').value = ''; masuk(r); }
-  catch (e) { showToast('Tidak dapat terhubung .', 'error'); }
+  catch (e) { showToast('Tidak dapat terhubung ke Spreadsheet.', 'error'); }
 };
 wrap('logoutSession', () => { ready = false; base = {}; if (tamu) { tamu = false; loadState(); } });
 
@@ -2624,7 +2643,7 @@ $('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" cl
 
 $('gate-code-input').insertAdjacentHTML('beforebegin', '');
 const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
-label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">Belum punya kode klik disini..!</button>');
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">BUAT ANTRIAN</button>');
 $('btn-antri').onclick = async e => {
   e.target.disabled = true;
   try {
@@ -2728,7 +2747,7 @@ wrap('renderAccountsPage', () => {
 });
 window.addEventListener('DOMContentLoaded', async () => {
   if (!activeSession?.code) return;
-  try { const r = await proses(() => tarik(activeSession.code)); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk .', 'error'); }
+  try { const r = await proses(() => tarik(activeSession.code)); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk Spreadsheet.', 'error'); }
 });
 })();
 </script>
@@ -2738,8 +2757,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 let n = 0;
 window.proses = async fn => {
   if (!n++) document.body.insertAdjacentHTML('beforeend', '<div id="x-proses" role="status" style="position:fixed;inset:0;z-index:1100;background:#0004;display:flex;align-items:center;justify-content:center"><div class="app-card px-6 py-4 flex items-center gap-3 shadow-xl"><span class="material-symbols-outlined animate-spin text-primary">progress_activity</span><b class="text-sm">Proses...</b></div></div>');
-  try { await new Promise(r => setTimeout(r, 250)); return await fn(); }
-  finally { if (!--n) document.getElementById('x-proses')?.remove(); }
+  const batas = setTimeout(() => document.getElementById('x-proses')?.remove(), 500);
+  try { await new Promise(r => setTimeout(r, 30)); return await fn(); }
+  finally { clearTimeout(batas); if (!--n) document.getElementById('x-proses')?.remove(); }
 };
 ['submitAccessCode', 'saveStudentForm', 'saveItemPayment'].forEach(k => { const f = window[k]; window[k] = (...a) => proses(() => f(...a)); });
 const b = document.getElementById('btn-antri'), klik = b.onclick;
