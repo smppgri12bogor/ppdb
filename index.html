@@ -217,7 +217,15 @@
         </button>
       </form>
       <div class="p-3 rounded-app-sm bg-surface-alt border border-line text-[11px] text-ink-muted space-y-1">
-        
+        <div class="font-semibold text-ink">Kode Demo Default:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="fillDemoCode('SUP-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">SUP-2027</button>
+          <button type="button" onclick="fillDemoCode('PAN-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">PAN-2027</button>
+          <button type="button" onclick="fillDemoCode('BEN-2027')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">BEN-2027</button>
+          <button type="button" onclick="fillDemoCode('0123456789')" class="px-2 py-0.5 rounded bg-surface border border-line font-mono hover:border-primary">0123456789 (Ortu)</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Mobile Backdrop Drawer -->
@@ -2573,7 +2581,7 @@ window.saveState = () => {
 };
 
 async function foto(o, kunci) {
-  await Promise.all(Object.keys(o).map(async k => {
+  for (const k of Object.keys(o)) await (async () => {
     const v = o[k];
     if (typeof v === 'string' && v.startsWith('drive:')) {
       const r = await api({ v2:'file', code:kode, id:v.slice(6) }).catch(() => ({}));
@@ -2581,7 +2589,7 @@ async function foto(o, kunci) {
       o[k] = r.data;
       if (kunci && base[kunci]) base[kunci] = base[kunci].split(JSON.stringify(v)).join(JSON.stringify(r.data));
     } else if (v && typeof v === 'object') await foto(v, kunci);
-  }));
+  })();
 }
 // Foto dimuat di belakang layar, satu siswa per giliran
 async function muatFoto() {
