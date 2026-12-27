@@ -2916,5 +2916,13 @@ window.hapusSemuaPendaftar = async () => {
 wrap('renderSettingsPage', () => Object.entries({ peng_tanggal:'Pengeluaran: ubah tanggal maju/mundur hanya Super Admin', peng_aksi:'Pengeluaran: Edit, Hapus & Hapus Semua hanya Super Admin', peng_filter:'Pengeluaran: per item, tanggal & rentang hanya Super Admin' }).forEach(([k, t]) => $('izin-card').insertAdjacentHTML('beforeend', `<label class="flex justify-between items-center gap-3 text-xs">${t}<select class="app-input text-xs" style="width:auto" onchange="setIzin('${k}', this.value)"><option value="1">Aktif</option><option value="0" ${(state.settings.izin || {})[k] === false ? 'selected' : ''}>Tidak Aktif</option></select></label>`)));
 })();
 </script>
+<style>.dark input[type="date"]{color-scheme:dark} input[type="date"]:not(:disabled){cursor:pointer}</style>
+<script>
+// Klik di mana saja pada kolom tanggal langsung membuka kalender
+document.addEventListener('click', e => {
+  const el = e.target;
+  if (el.matches?.('input[type="date"]') && !el.disabled && !el.readOnly) { try { el.showPicker(); } catch (x) {} }
+});
+</script>
 </body>
 </html>
