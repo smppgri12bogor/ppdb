@@ -207,17 +207,14 @@
           
           <div class="relative">
             <span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-muted text-[20px]">key</span>
-            <input id="gate-code-input" required autocomplete="off" placeholder="Masukkan kode nya di sini..." class="app-input pl-10 text-center font-mono tracking-wider font-semibold" />
+            <input id="gate-code-input" required autocomplete="off" placeholder="kode..." class="app-input pl-10 text-center font-mono tracking-wider font-semibold" />
           </div>
         </div>
         <button type="submit" class="btn-primary w-full py-2.5 text-sm inline-flex items-center justify-center gap-2">
           <span class="material-symbols-outlined text-[18px]">login</span> MASUK
         </button>
       </form>
-      <div class="p-3 rounded-app-sm bg-surface-alt border border-line text-[11px] text-ink-muted space-y-1">
-        
-      
-  </div>
+     
 
   <!-- Mobile Backdrop Drawer -->
   <div id="mobile-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 hidden lg:hidden"></div>
@@ -2624,7 +2621,7 @@ $('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" cl
 
 $('gate-code-input').insertAdjacentHTML('beforebegin', '');
 const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
-label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">JIKA BELUM PUNYA KODE KLIK DULU SINI..</button>');
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">Jika belum punya kode klik disini..</button>');
 $('btn-antri').onclick = async e => {
   e.target.disabled = true;
   try {
