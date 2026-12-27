@@ -2737,8 +2737,22 @@ wrap('renderAccountsPage', () => {
 });
 window.addEventListener('DOMContentLoaded', async () => {
   if (!activeSession?.code) return;
-  try { const r = await tarik(activeSession.code); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk Spreadsheet.', 'error'); }
+  try { const r = await proses(() => tarik(activeSession.code)); r.ok ? masuk(r) : logoutSession(); } catch (e) { showToast('Mode offline: perubahan belum masuk Spreadsheet.', 'error'); }
 });
+})();
+</script>
+<script>
+// ===== Indikator "Proses" untuk bagian penting =====
+(() => {
+let n = 0;
+window.proses = async fn => {
+  if (!n++) document.body.insertAdjacentHTML('beforeend', '<div id="x-proses" role="status" style="position:fixed;inset:0;z-index:1100;background:#0004;display:flex;align-items:center;justify-content:center"><div class="app-card px-6 py-4 flex items-center gap-3 shadow-xl"><span class="material-symbols-outlined animate-spin text-primary">progress_activity</span><b class="text-sm">Proses...</b></div></div>');
+  try { await new Promise(r => setTimeout(r, 250)); return await fn(); }
+  finally { if (!--n) document.getElementById('x-proses')?.remove(); }
+};
+['submitAccessCode', 'saveStudentForm', 'saveItemPayment'].forEach(k => { const f = window[k]; window[k] = (...a) => proses(() => f(...a)); });
+const b = document.getElementById('btn-antri'), klik = b.onclick;
+b.onclick = e => { const target = e.target; return proses(() => klik({ target })); };
 })();
 </script>
 </body>
