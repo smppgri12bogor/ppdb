@@ -2724,6 +2724,13 @@ setInterval(async () => {
       baru[k] = (r.data[k] || []).filter(o => !base[k + '|' + o.id] && !state[k].some(x => x.id === o.id));
       for (const o of baru[k]) { o.docs && await foto(o.docs); state[k].push(o); base[k + '|' + o.id] = JSON.stringify(o); }
     }
+    const atur = (r.data.settings || [])[0];
+    const lokal = () => { const { gas_url, dark, ...s } = state.settings; return JSON.stringify({ ...s, id:'settings' }); };
+    if (atur && lokal() === base['settings|settings'] && JSON.stringify(atur.fees) !== JSON.stringify(state.settings.fees)) {
+      state.settings.fees = atur.fees || [];
+      base['settings|settings'] = lokal();
+      if (!document.getElementById('page-pembayaran').classList.contains('hidden')) renderPaymentPage();
+    }
     if (baru.students.length) { notif(baru.students); if (!$('page-dashboard').classList.contains('hidden')) renderDashboard(); }
     if (baru.parentNotes.length) showToast('Ada catatan baru dari orang tua.', 'info');
   } catch (e) {}
@@ -2759,6 +2766,48 @@ window.proses = async fn => {
 ['submitAccessCode', 'saveStudentForm', 'saveItemPayment'].forEach(k => { const f = window[k]; window[k] = (...a) => proses(() => f(...a)); });
 const b = document.getElementById('btn-antri'), klik = b.onclick;
 b.onclick = e => { const target = e.target; return proses(() => klik({ target })); };
+})();
+</script>
+<style>
+#auth-gate .x-bulat{width:340px;height:340px;aspect-ratio:1/1;border-radius:9999px!important;padding:14px 46px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:none}
+@media(min-width:640px){#auth-gate .x-bulat{width:390px;height:390px;padding:20px 58px!important}}
+#auth-gate .x-bulat>*,#auth-gate .x-bulat form>*{margin:0!important}
+#auth-gate .x-bulat form{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+#auth-gate .x-bulat form>div{width:100%;text-align:center}
+#auth-gate .x-bulat h1{font-size:18px;line-height:1.2}
+#auth-gate .x-bulat p{font-size:10px;line-height:1.25}
+#auth-gate .x-bulat #gate-logo-wrap{width:44px;height:44px}
+#auth-gate .x-bulat label{margin-bottom:2px!important;font-size:10px}
+#auth-gate .x-bulat input{padding-top:6px;padding-bottom:6px;font-size:12px}
+#auth-gate .x-bulat button{width:78%!important;padding-top:6px!important;padding-bottom:6px!important;font-size:12px}
+#x-toggle{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:40;width:18px;height:36px;border-radius:0 10px 10px 0;display:none;align-items:center;justify-content:center;opacity:.8}
+@media(max-width:1023px){#app-shell header{display:none!important}#x-toggle{display:flex}}
+</style>
+<script>
+// ===== Gate bulat, tombol sidebar HP, logo publik, sinkron Pengaturan =====
+(() => {
+const api = async body => (await fetch((state.settings.gas_url || GAS_URL_DEFAULT).trim(), { method:'POST', body: JSON.stringify(body) })).json();
+document.querySelector('#auth-gate .app-card').classList.add('x-bulat','rounded-full','aspect-square');
+document.getElementById('app-shell').insertAdjacentHTML('beforeend', '<button id="x-toggle" type="button" aria-label="Buka menu" class="bg-primary text-white shadow-md" onclick="toggleMobileDrawer(true)"><span class="material-symbols-outlined" style="font-size:16px">chevron_right</span></button>');
+
+// Ganti nama item biaya: transaksi lama ikut memakai nama baru
+const ubahAsli = window.updateFeeItem;
+window.updateFeeItem = (i, key, val) => {
+  const f = state.settings.fees[i], lama = f.name;
+  if (key === 'name') state.payments.forEach(p => { if (p.feeId === f.id || p.item === lama) { p.item = val; p.feeId = f.id; } });
+  ubahAsli(i, key, val);
+};
+
+const logoPublik = async () => {
+  try {
+    const r = await api({ v2:'publik' });
+    if (!r.ok || activeSession) return;
+    if (r.logo) state.settings.logo = r.logo;
+    if (r.nama_sekolah) state.settings.nama_sekolah = r.nama_sekolah;
+    applyThemeSettings();
+  } catch (e) {}
+};
+window.addEventListener('DOMContentLoaded', () => { if (!activeSession) logoPublik(); });
 })();
 </script>
 </body>
