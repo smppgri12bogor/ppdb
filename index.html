@@ -2639,7 +2639,7 @@ $('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" cl
 
 $('gate-code-input').insertAdjacentHTML('beforebegin', '');
 const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
-label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri"class="w-full py-2.5 px-4 text-sm font-bold mb-3 text-white bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md [clip-path:polygon(0_0,92%_0,100%_35%,94%_100%,8%_100%,0_65%)] hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"> <i class="fas fa-ticket-alt mr-2"></i>Jika Belum Punya Token,Klik di Sini! </button>');
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri"class="w-full py-2.5 px-4 text-sm font-bold mb-3 text-white bg-gradient-to-r from-red-600 to-indigo-600 shadow-md [clip-path:polygon(0_0,92%_0,100%_35%,94%_100%,8%_100%,0_65%)] hover:from-red-700 hover:to-indigo-700 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200"> <i class="fas fa-ticket-alt mr-2"></i>JikaBelumPunyaToken.clik!</button>');
 $('btn-antri').onclick = async e => {
   e.target.disabled = true;
   try {
