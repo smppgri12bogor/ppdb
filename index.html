@@ -205,16 +205,26 @@
         <!-- <h1 class="font-display text-2xl font-bold">Masukkan Kode</h1> -->
         <h1 id="gate-school-label" class="font-display text-2xl font-bold">NAMA SEKOLAH</h1>
        
-      </div>
-      <form onsubmit="event.preventDefault(); submitAccessCode();" class="space-y-4">
-        <div>
-         
+      
+<div class="relative skew-x-[-3deg] rounded-[16px_4px_16px_4px] overflow-hidden">
 
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-muted text-[20px]">key</span>
-            <input id="gate-code-input" required autocomplete="off" placeholder="Token..." class="app-input pl-10 text-center font-mono tracking-wider font-semibold" />
-          </div>
-        </div>
+  <div class="relative skew-x-[3deg]">
+    <span class="material-symbols-outlined absolute left-3 top-2.5 text-ink-muted text-[20px]">
+      key
+    </span>
+
+    <input
+      id="gate-code-input"
+      required
+      autocomplete="off"
+      placeholder="Token..."
+      class="app-input w-full pl-10 text-center font-mono tracking-wider font-semibold
+      rounded-[16px_4px_16px_4px]"
+    />
+  </div>
+
+</div>
+
         
 <button type="submit"
   class="btn-primary w-full py-2.5 text-sm
