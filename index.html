@@ -2639,11 +2639,42 @@ $('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" cl
 
 $('gate-code-input').insertAdjacentHTML('beforebegin', '');
 const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
-label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="w-full py-3 px-5 mb-3 text-sm font-bold text-rose-800 bg-rose-100 border-2 border-rose-300 rounded-[24px_8px_28px_12px] hover:rounded-[12px_28px_8px_24px] hover:scale-[1.02] active:scale-95 transition-all duration-300 shadow-sm">
-  Jika belum punya token klik disini...!
-</button>');
-$('btn-antri').onclick = async e => {
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="btn-soft w-full py-2 text-sm font-bold mb-3">Jika belum punya token klik disini...!</button>');
+
+const btnAntri = $('btn-antri');
+
+// Bentuk blob asimetris (aman di semua setup Tailwind)
+Object.assign(btnAntri.style, {
+  padding: '12px 20px',
+  color: '#9f1239',
+  backgroundColor: '#ffe4e6',
+  border: '2px solid #fda4af',
+  borderRadius: '24px 8px 28px 12px',
+  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+  transition: 'border-radius 0.3s ease, transform 0.2s ease, background-color 0.2s ease'
+});
+
+btnAntri.onmouseenter = () => {
+  btnAntri.style.borderRadius = '12px 28px 8px 24px';
+  btnAntri.style.transform = 'scale(1.02)';
+};
+
+btnAntri.onmouseleave = () => {
+  btnAntri.style.borderRadius = '24px 8px 28px 12px';
+  btnAntri.style.transform = 'scale(1)';
+};
+
+btnAntri.onmousedown = () => {
+  btnAntri.style.transform = 'scale(0.95)';
+};
+
+btnAntri.onmouseup = () => {
+  btnAntri.style.transform = btnAntri.matches(':hover') ? 'scale(1.02)' : 'scale(1)';
+};
+
+btnAntri.onclick = async e => {
   e.target.disabled = true;
+};
   try {
     const r = await api({ v2:'antri' });
     if (r.penuh) pesan(PENUH);
