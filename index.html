@@ -2639,7 +2639,7 @@ $('page-pengaturan').insertAdjacentHTML('afterend', '<section id="page-penuh" cl
 
 $('gate-code-input').insertAdjacentHTML('beforebegin', '');
 const label = $('gate-code-input').closest('form') || $('gate-code-input').parentElement.parentElement;
-label.insertAdjacentHTML('afterbegin', ''<a href="javascript:void(0)" role="button" id="btn-antri" style="display:inline-block;padding:3px 10px;font-size:14px;font-weight:800;color:#881337;text-decoration:none;cursor:pointer;background:linear-gradient(104deg,transparent 0%,#fde68a 6%,#fef08a 94%,transparent 100%);border-radius:4px 10px 4px 8px;">Jika belum punya token klik disini...!</a>'');
+label.insertAdjacentHTML('afterbegin', '<button type="button" id="btn-antri" class="w-full py-2.5 px-4 mb-3 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 active:scale-[0.99] text-white text-sm font-semibold shadow-md transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"">Jika belum punya token klik disini...!</button>');
 $('btn-antri').onclick = async e => {
   e.target.disabled = true;
   try {
