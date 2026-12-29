@@ -2429,6 +2429,7 @@
           const parsed = JSON.parse(ev.target.result);
           if (parsed.settings && parsed.students) {
             if (!Array.isArray(parsed.expenses)) parsed.expenses = state.expenses || [];
+            if (!Array.isArray(parsed.tokens)) parsed.tokens = state.tokens || [];
             state = parsed;
             if (!Array.isArray(state.accounts) || !state.accounts.length) state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
             if (!Array.isArray(state.parentNotes)) state.parentNotes = [];
@@ -2573,7 +2574,7 @@ let simpanan = [];
 const peta = () => {
   if (state.expenses) simpanan = state.expenses; else state.expenses = simpanan;
   const m = {}, add = (k, o) => m[k + '|' + o.id] = JSON.stringify(o);
-  ['students','payments','accounts','parentNotes','expenses'].forEach(k => (state[k] || []).forEach(o => add(k, o)));
+  ['students','payments','accounts','parentNotes','expenses','tokens'].forEach(k => (state[k] || []).forEach(o => add(k, o)));
   Object.entries(state.parentDocs || {}).forEach(([id, d]) => add('parentDocs', { ...d, id }));
   const { gas_url, dark, ...s } = state.settings; add('settings', { ...s, id:'settings' });
   return m;
@@ -2616,10 +2617,11 @@ async function tarik(code) {
   kode = code;
   tamu = !r.akun;
   const d = r.data, staf = !!r.akun, awal = staf && r.kosong;
-  ['students','payments','accounts','parentNotes','expenses'].forEach(k => { if (d[k] && !(awal && !d[k].length)) state[k] = d[k]; });
+  ['students','payments','accounts','parentNotes','expenses','tokens'].forEach(k => { if (d[k] && !(awal && !d[k].length)) state[k] = d[k]; });
   if (!awal) state.parentDocs = Object.fromEntries((d.parentDocs || []).map(x => [x.id, x]));
   if (d.settings[0]) { const { id, ...s } = d.settings[0]; state.settings = { ...state.settings, ...s }; }
   state.students.forEach(s => s.docs = s.docs || {});
+  state.diterima = r.diterima;
   base = awal ? {} : peta();
   
   ready = true; applyThemeSettings(); saveState(); muatFoto();
@@ -2661,7 +2663,7 @@ $('btn-antri').onclick = async e => {
   try {
     const r = await api({ v2:'antri' });
     if (r.penuh) pesan(PENUH);
-    else if (r.ok) pesan('Token antrean Anda: ' + r.token + ' — catat token ini, lalu tekan Tutup untuk mengisi formulir.', () => { $('gate-code-input').value = r.token; submitAccessCode(); });
+    else if (r.ok) { state.tokens = state.tokens || []; if (!state.tokens.some(x => x.id === r.token)) state.tokens.push({ id:r.token, token:r.token }); saveState(); window.tnIsi(); pesan('Token baru: ' + r.token + ' — berikan kepada calon pendaftar.'); }
     else pesan('Token belum bisa dibuat: ' + (r.error || 'server menolak') + '. Pastikan code.gs terbaru sudah di-deploy sebagai New version.');
   } catch (x) { showToast('Tidak dapat terhubung ke server.', 'error'); }
   e.target.disabled = false;
@@ -2737,13 +2739,16 @@ setInterval(async () => {
     const r = await api({ v2:'pull', code:kode });
     if (!r.ok || !ready) return;
     const baru = {};
-    for (const k of ['students','parentNotes']) {
+    for (const k of ['students','parentNotes','tokens']) {
+      state[k] = state[k] || [];
       baru[k] = (r.data[k] || []).filter(o => !base[k + '|' + o.id] && !state[k].some(x => x.id === o.id));
       for (const o of baru[k]) { o.docs && await foto(o.docs); state[k].push(o); base[k + '|' + o.id] = JSON.stringify(o); }
     }
     const ada = new Set((r.data.parentNotes || []).map(n => n.id));
     state.parentNotes = state.parentNotes.filter(n => ada.has(n.id) || !base['parentNotes|' + n.id] || !delete base['parentNotes|' + n.id]);
     window.chatCek();
+    if (r.diterima !== undefined) state.diterima = r.diterima;
+    if (baru.tokens.length && !$('page-token').classList.contains('hidden') && ![...document.querySelectorAll('.tn-in')].some(i => i.value !== i.defaultValue)) tnIsi();
     const atur = (r.data.settings || [])[0];
     const lokal = () => { const { gas_url, dark, ...s } = state.settings; return JSON.stringify({ ...s, id:'settings' }); };
     if (atur && lokal() === base['settings|settings'] && JSON.stringify(atur.fees) !== JSON.stringify(state.settings.fees)) {
@@ -2838,7 +2843,7 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const wrap = (n, after) => { const f = window[n]; window[n] = (...a) => { const r = f(...a); after(...a); return r; }; };
 const boleh = k => (state.settings.izin || {})[k] === false || isSuperAdmin();
 const rp = v => formatRp(v);
-wrap('loadState', () => { try { state.expenses = JSON.parse(localStorage.getItem(STORAGE_KEY))?.expenses || []; } catch (e) { state.expenses = []; } });
+wrap('loadState', () => { try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)); state.expenses = d?.expenses || []; state.tokens = d?.tokens || []; } catch (e) { state.expenses = []; state.tokens = []; } });
 
 // 1. Statistik
 const hitung = a => a.reduce((m, v) => (m[v || 'Belum diisi'] = (m[v || 'Belum diisi'] || 0) + 1, m), {});
@@ -2943,7 +2948,7 @@ window.hapusSemuaPendaftar = async () => {
 };
 
 // 5. Izin Akses
-wrap('renderSettingsPage', () => Object.entries({ daftar_hapus:'Data Pendaftar: tombol Hapus hanya Super Admin', pend_aksi:'Pendapatan: Edit, Hapus & Hapus Semua hanya Super Admin', peng_tanggal:'Pengeluaran: ubah tanggal maju/mundur hanya Super Admin', peng_aksi:'Pengeluaran: Edit, Hapus & Hapus Semua hanya Super Admin', peng_filter:'Pengeluaran: tanggal & rentang hanya Super Admin' }).forEach(([k, t]) => $('izin-card').insertAdjacentHTML('beforeend', `<label class="flex justify-between items-center gap-3 text-xs">${t}<select class="app-input text-xs" style="width:auto" onchange="setIzin('${k}', this.value)"><option value="1">Aktif</option><option value="0" ${(state.settings.izin || {})[k] === false ? 'selected' : ''}>Tidak Aktif</option></select></label>`)));
+wrap('renderSettingsPage', () => Object.entries({ form_foto:'Upload Foto Dokumen: hanya Super Admin & Panitia', token_tabel:'Halaman Token: tabel hanya Super Admin', rekap_keu:'Sembunyikan Rekap Keuangan PPDB dari Panitia', daftar_hapus:'Data Pendaftar: tombol Hapus hanya Super Admin', pend_aksi:'Pendapatan: Edit, Hapus & Hapus Semua hanya Super Admin', peng_tanggal:'Pengeluaran: ubah tanggal maju/mundur hanya Super Admin', peng_aksi:'Pengeluaran: Edit, Hapus & Hapus Semua hanya Super Admin', peng_filter:'Pengeluaran: tanggal & rentang hanya Super Admin' }).forEach(([k, t]) => $('izin-card').insertAdjacentHTML('beforeend', `<label class="flex justify-between items-center gap-3 text-xs">${t}<select class="app-input text-xs" style="width:auto" onchange="setIzin('${k}', this.value)"><option value="1">Aktif</option><option value="0" ${(state.settings.izin || {})[k] === false ? 'selected' : ''}>Tidak Aktif</option></select></label>`)));
 })();
 </script>
 <style>.dark input[type="date"]{color-scheme:dark} input[type="date"]:not(:disabled){cursor:pointer}</style>
@@ -3042,7 +3047,7 @@ const urutkan = (table, key) => {
   });
   const s = urutan[key];
   if (!s || !rows.length) return;
-  const isi = r => r.children[s.i].textContent.trim();
+  const isi = r => r.children[s.i].querySelector('input:not([type=checkbox])')?.value ?? r.children[s.i].textContent.trim();
   const induk = rows[0].parentElement;
   rows.sort((a, b) => { const x = isi(a), y = isi(b), p = angka(x), q = angka(y); return s.n * (p !== null && q !== null ? p - q : x.localeCompare(y, 'id', { numeric:true })); })
     .forEach((r, i) => { r.children[1].textContent = i + 1; induk.appendChild(r); });
@@ -3139,6 +3144,97 @@ wrap('renderOrtuPage', () => {
   gambar(); bawah();
 });
 wrap('chatCek', () => { if ($('x-wa') && pesanSiswa().length !== jumlah) { gambar(); bawah(); } });
+
+// ===== Halaman Token =====
+ROLE_PERMISSIONS.super_admin.push('token'); ROLE_PERMISSIONS.panitia.push('token');
+PAGE_TITLES.token = 'Token';
+const acuan = document.querySelector('.nav-item[data-page="pendaftar"]'), nv = acuan.cloneNode(false);
+nv.dataset.page = 'token'; nv.innerHTML = '<span class="material-symbols-outlined">confirmation_number</span><span>Token</span>';
+nv.onclick = () => navigateTo('token'); acuan.after(nv);
+const ib = (i, w, t, f) => ikon(i, w, t, f).replace('p-1"', 'p-2 rounded-app-sm bg-surface-alt"');
+$('page-pendaftar').insertAdjacentHTML('afterend', `<section id="page-token" class="app-page hidden space-y-4"><div id="tn-buat" class="app-card p-4"></div><div id="tn-box" class="app-card p-5 space-y-3"><h3 class="font-display font-bold">Daftar Token</h3>
+<div class="flex flex-wrap items-center gap-2">${ib('save', 'text-emerald-600', 'Simpan Semua', 'tnSimpan()')}${ib('delete_sweep', 'text-amber-600', 'Hapus yang Dipilih', 'tnHapus(false)')}${ib('delete_forever', 'text-rose-600', 'Hapus Semua', 'tnHapus(true)')}${ib('table_view', 'text-green-600', 'ToExcel', 'tnExcel(false)')}${ib('description', 'text-sky-600', 'Template Excel', 'tnExcel(true)')}<label title="Import Excel" class="text-violet-600 p-2 rounded-app-sm bg-surface-alt cursor-pointer"><span class="material-symbols-outlined text-[18px]">upload_file</span><input type="file" accept=".xlsx,.xls" class="hidden" onchange="tnImport(event)"></label>${ib('print', 'text-indigo-600', 'Cetak A4', 'tnCetak()')}<input id="tn-q" class="app-input text-xs flex-1" placeholder="Cari token / nama" oninput="tnIsi()"></div>
+<div class="overflow-x-auto"><table id="tn-t" class="w-full text-xs text-left"></table></div></div></section>`);
+$('tn-buat').appendChild($('btn-antri'));
+const pemakai = t => state.students.find(s => s.token === t);
+const sah = t => /^[A-Z0-9]{4,12}$/.test(t) && !(state.accounts || []).some(a => String(a.code).toUpperCase() === t);
+window.tnIsi = () => {
+  $('tn-box').classList.toggle('hidden', !boleh('token_tabel'));
+  if (!boleh('token_tabel')) { $('tn-t').innerHTML = ''; return; }
+  const q = $('tn-q').value.toLowerCase();
+  susun($('tn-t'), '', ['Token','Status','Nama Pendaftar'], (state.tokens || []).filter(x => `${x.id} ${pemakai(x.id)?.nama || ''}`.toLowerCase().includes(q)).map(x => { const k = esc(x.id), s = pemakai(x.id); return { id:x.id,
+    sel:[`<input class="app-input text-xs font-mono tn-in" style="min-width:8rem" data-id="${k}" value="${k}">`, s ? '<b class="text-emerald-600">Terpakai</b>' : '<b class="text-amber-600">Belum dipakai</b>', esc(s?.nama || '-')],
+    aksi: ikon('save', 'text-emerald-600', 'Simpan', `tnSimpan('${k}')`) + ikon('delete', 'text-rose-600', 'Hapus', `tnHapus(false,'${k}')`) }; }));
+  urutkan($('tn-t'), 'tn');
+};
+window.tnSimpan = satu => {
+  if (!boleh('token_tabel')) return;
+  const ubah = [...$('tn-t').querySelectorAll('.tn-in')].filter(i => (!satu || i.dataset.id === satu) && i.value.trim().toUpperCase() !== i.dataset.id);
+  const ada = new Set(state.tokens.map(x => x.id)); let gagal = 0;
+  ubah.forEach(i => {
+    const lama = i.dataset.id, baru = i.value.trim().toUpperCase();
+    if (!sah(baru) || ada.has(baru) || pemakai(baru)) return gagal++;
+    ada.add(baru);
+    const x = state.tokens.find(t => t.id === lama), s = pemakai(lama);
+    x.id = x.token = baru; if (s) s.token = baru;
+  });
+  saveState(); tnIsi(); showToast(gagal ? `${gagal} token ditolak (4–12 huruf/angka, tidak boleh kembar).` : 'Token disimpan.', gagal ? 'error' : 'success');
+};
+window.tnHapus = async (semua, satu) => {
+  const ids = satu ? [satu] : semua ? semuaId('tn-t') : terpilih('tn-t');
+  if (!boleh('token_tabel')) return;
+  if (!ids.length) return showToast('Pilih token dulu.', 'error');
+  if (!await showConfirm('Hapus Token?', `${ids.length} token akan dihapus. Data pendaftar tidak ikut terhapus.`)) return;
+  state.tokens = state.tokens.filter(x => !ids.includes(x.id)); saveState(); tnIsi();
+};
+window.tnExcel = template => {
+  const isi = template ? [['Token'], ['ABC123']] : [['Token','Status','Nama Pendaftar'], ...(state.tokens || []).map(x => [x.id, pemakai(x.id) ? 'Terpakai' : 'Belum dipakai', pemakai(x.id)?.nama || '-'])];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(isi), 'Token'); XLSX.writeFile(wb, template ? 'Template_Token.xlsx' : `Token_${todayISO()}.xlsx`);
+};
+window.tnImport = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !boleh('token_tabel')) return;
+  try {
+    const wb = XLSX.read(await f.arrayBuffer()); state.tokens = state.tokens || []; let n = 0;
+    XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]).forEach(r => { const t = String(r.Token || '').trim().toUpperCase(); if (sah(t) && !state.tokens.some(x => x.id === t)) { state.tokens.push({ id:t, token:t }); n++; } });
+    saveState(); tnIsi(); showToast(`${n} token diimport.`);
+  } catch (x) { showToast('File Excel tidak valid.', 'error'); }
+};
+window.tnCetak = () => {
+  const sel = (v, t = 'td') => `<${t} style="border:1px solid #000;padding:5px;text-align:left">${v}</${t}>`, area = $('print-area');
+  const baris = [...$('tn-t').querySelectorAll('.tn-in')].map((i, n) => `<tr style="break-inside:avoid">${[n + 1, esc(i.dataset.id), pemakai(i.dataset.id) ? 'Terpakai' : 'Belum dipakai', esc(pemakai(i.dataset.id)?.nama || '-')].map(v => sel(v)).join('')}</tr>`).join('');
+  document.body.appendChild(area); document.body.className = 'print-a4';
+  area.innerHTML = `<div style="color:#000;font-size:12px"><h3 style="text-align:center">DAFTAR TOKEN<br>${esc(state.settings.nama_sekolah)}</h3><table style="width:100%;border-collapse:collapse"><tr>${['No','Token','Status','Nama Pendaftar'].map(v => sel(v, 'th')).join('')}</tr>${baris}</table></div>`;
+  document.head.insertAdjacentHTML('beforeend', '<style id="css-tn">@media print{@page{size:A4;margin:12mm}body>*:not(#print-area){display:none!important}body.print-a4 #print-area{width:100%!important;padding:0!important}}</style>');
+  setTimeout(() => { window.print(); $('css-tn').remove(); document.body.className = ''; }, 300);
+};
+wrap('navigateTo', p => { if (p === 'token') tnIsi(); });
+
+// ===== Pratinjau foto dokumen (perbesar / perkecil) =====
+const lebar = {};
+$('student-docs-upload-grid').insertAdjacentHTML('afterend', '<div id="ps-prev" class="space-y-2"></div>');
+wrap('renderStudentDocPreviews', () => {
+  $('ps-prev').innerHTML = DOC_KEYS.filter(k => currentFormDocs?.[k]).map(k => { const w = lebar[k] || 360; return `<div class="p-2 rounded-app-sm border border-line bg-surface-alt" ondragover="event.preventDefault()" ondrop="psDropImage('${k}',event)"><div class="flex flex-wrap items-center gap-2 mb-2"><b class="text-xs uppercase">${k}</b><label class="btn-soft px-2 py-1 text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="handleStudentDocUpload(event,'${k}')"></label><button type="button" onclick="removeStudentDoc('${k}')" class="btn-outline px-2 py-1 text-[10px] text-rose-600">Hapus</button><input type="range" min="120" max="720" step="10" value="${w}" oninput="psResizeBox(this,'${k}')" class="w-28 accent-primary"><span class="ps-img-w text-[10px] text-ink-muted">${w}px</span></div><div class="overflow-auto"><img src="${esc(currentFormDocs[k])}" alt="${k}" style="width:${w}px;max-width:none"></div></div>`; }).join('');
+});
+window.psResizeBox = (el, k) => { lebar[k] = Number(el.value); const box = el.closest('[ondrop]'); box.querySelector('img').style.width = el.value + 'px'; box.querySelector('.ps-img-w').textContent = el.value + 'px'; };
+window.psDropImage = (k, e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('image/')) handleStudentDocUpload({ target:{ files:[f], value:'' } }, k); };
+wrap('navigateTo', p => { if (p === 'formulir') $('student-docs-upload-grid').parentElement.classList.toggle('hidden', !(['super_admin','panitia'].includes(activeSession?.role) || (state.settings.izin || {}).form_foto === false)); });
+
+// ===== Kuota murid =====
+const kartuKuota = () => {
+  const k = Number(state.settings.kuota) || 0, d = activeSession?.role === 'orang_tua' ? Number(state.diterima) || 0 : state.students.filter(s => s.status === 'Diterima').length;
+  return [['KUOTA MURID', !k ? 'Belum diatur' : d >= k ? 'KUOTA TERPENUHI' : k + ' Siswa'], ['SISA KUOTA', k ? Math.max(0, k - d) + ' Siswa' : '-']].map(([t, v]) => `<div class="app-card p-4 text-center"><div class="text-xs text-ink-muted">${t}</div><b class="text-xl text-primary">${v}</b></div>`).join('');
+};
+const pasangKuota = (id, induk) => { $(id)?.remove(); $(induk).insertAdjacentHTML('afterbegin', `<div id="${id}" class="grid grid-cols-2 gap-3">${kartuKuota()}</div>`); };
+wrap('renderDashboard', () => pasangKuota('kq-dash', 'page-dashboard'));
+wrap('renderOrtuPage', () => pasangKuota('kq-ortu', 'ortu-content'));
+wrap('renderSettingsPage', () => {
+  $('kq-set')?.remove();
+  $('izin-card').insertAdjacentHTML('beforebegin', `<div id="kq-set" class="app-card p-5 space-y-2"><h3 class="font-display font-bold">KUOTA MURID</h3><label class="flex justify-between items-center gap-3 text-xs">Total siswa yang akan diterima<input type="number" min="0" class="app-input text-xs" style="width:8rem" value="${Number(state.settings.kuota) || ''}" onchange="state.settings.kuota=Math.max(0, Math.floor(Number(this.value)) || 0); saveState(); showToast('Kuota disimpan.')"></label></div>`);
+});
+wrap('renderRekapPage', () => [...$('rekap-content').children].find(c => c.querySelector('h3')?.textContent.trim() === 'Rekap Keuangan PPDB')?.classList.toggle('hidden', activeSession?.role === 'panitia' && (state.settings.izin || {}).rekap_keu !== false));
+
+// Reset data: kembalikan juga ukuran foto dan pencarian token
+wrap('loadState', () => { Object.keys(lebar).forEach(k => delete lebar[k]); $('tn-q').value = ''; });
 
 // Reset data: bersihkan juga urutan kolom, filter, dan tanda pesan dibaca
 const resetAsli = window.confirmResetDemo;
