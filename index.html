@@ -675,7 +675,7 @@
               <input id="filter-search" oninput="renderStudentsTable()" placeholder="Cari nama, NISN, NIK, asal sekolah..." class="app-input pl-10" />
             </div>
             <select id="filter-jalur" onchange="renderStudentsTable()" class="app-input">
-              <option value="">Semua Jalur</option><option>Zonasi</option><option>Afirmasi</option><option>Prestasi</option><option>Mutasi</option><option>Reguler</option>
+              <option value="">Semua Jalur</option><option>Reguler</option><option>Afirmasi</option><option>Prestasi</option><option>Mutasi</option><option>Zonasi</option>
             </select>
             <select id="filter-status" onchange="renderStudentsTable()" class="app-input">
               <option value="">Semua Status</option><option>Menunggu</option><option>Terverifikasi</option><option>Diterima</option><option>Ditolak</option>
@@ -1371,7 +1371,7 @@
       const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#7c3aed';
       Object.values(charts).forEach(c => c && c.destroy());
 
-      const jalurs = ['Zonasi', 'Afirmasi', 'Prestasi', 'Mutasi', 'Reguler'];
+      const jalurs = ['Reguler', 'Afirmasi', 'Prestasi', 'Mutasi', 'Zonasi'];
       charts.jalur = new Chart(cJalur, {
         type: 'bar',
         data: { labels: jalurs, datasets: [{ label: 'Jumlah', data: jalurs.map(j => state.students.filter(s => s.jalur === j).length), backgroundColor: [primaryColor, '#ec4899', '#06b6d4', '#f59e0b', '#10b981'], borderRadius: 8 }] },
@@ -2088,7 +2088,7 @@
     // 8. REKAP & LAPORAN
     // =========================================================
     function renderRekapPage() {
-      const jalurs = ['Zonasi', 'Afirmasi', 'Prestasi', 'Mutasi', 'Reguler'];
+      const jalurs = ['Reguler', 'Afirmasi', 'Prestasi', 'Mutasi', 'Zonasi'];
       const gels = ['Gelombang 1', 'Gelombang 2', 'Gelombang 3'];
       const totalTagihanAll = state.students.length * getTotalTagihan();
       const totalMasuk = state.payments.reduce((a, b) => a + Number(b.amount || 0), 0);
@@ -2123,7 +2123,7 @@
     }
 
     function exportRekapExcel() {
-      const jalurs = ['Zonasi', 'Afirmasi', 'Prestasi', 'Mutasi', 'Reguler'];
+      const jalurs = ['Reguler', 'Afirmasi', 'Prestasi', 'Mutasi', 'Zonasi'];
       const ws = XLSX.utils.json_to_sheet(jalurs.map(j => { const arr = state.students.filter(s => s.jalur === j); return { Jalur: j, Laki: arr.filter(x=>x.jk==='L').length, Perempuan: arr.filter(x=>x.jk==='P').length, Total: arr.length }; }));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Jalur');
       XLSX.writeFile(wb, `Rekap_PPDB_${todayISO()}.xlsx`); showToast('Rekap PPDB berhasil diexport ke Excel.');
