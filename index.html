@@ -764,7 +764,7 @@
           <div class="app-card p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-display font-bold text-lg">Portal Informasi Orang Tua / Wali</h2>
-              <p class="text-xs text-ink-muted">Pantau status pendaftaran, kelengkapan berkas, rincian biaya, jadwal, dan bukti bayar</p>
+             
             </div>
             <div id="ortu-student-switcher-wrap" class="hidden min-w-[220px]">
               <select id="ortu-student-switcher" onchange="renderOrtuPage()" class="app-input text-xs"></select>
@@ -806,8 +806,8 @@
             <div class="app-card p-5 xl:col-span-2 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
                 <div>
-                  <h3 class="font-display font-bold text-base">Daftar Akun & Sinkronisasi</h3>
-                  <p class="text-xs text-ink-muted">Akun Orang Tua otomatis menggunakan <b>No. Daftar</b> atau <b>NISN</b> masing-masing siswa</p>
+                  <h3 class="font-display font-bold text-base">Daftar Akun </h3>
+                  
                 </div>
                 <button onclick="syncWithGAS()" class="btn-soft px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
                   <span class="material-symbols-outlined text-[16px]">sync</span> Sync GAS
@@ -2211,7 +2211,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="app-card p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-line pb-2">
-              <h4 class="font-display font-bold text-base">Checklist Kelengkapan Berkas</h4>
+              <h4 class="font-display font-bold text-base">Kelengkapan Berkas</h4>
               <span class="text-xs font-bold text-primary">${docPct}% (${doneDocs}/${PARENT_DOCS_LIST.length})</span>
             </div>
             <div class="w-full h-2 rounded-full bg-surface-alt overflow-hidden">
@@ -2230,7 +2230,7 @@
           <div class="app-card p-5 space-y-3">
             <h4 class="font-display font-bold text-base border-b border-line pb-2">Kontak & Informasi Sekolah</h4>
             <div class="text-xs space-y-2">
-              <div class="p-2.5 rounded-app-sm bg-surface-alt"><b>Sekolah:</b> ${state.settings.nama_sekolah} (NPSN: ${state.settings.npsn})</div>
+              <div class="p-2.5 rounded-app-sm bg-surface-alt"><b>Sekolah:</b> ${state.settings.nama_sekolah}</div>
               <div class="p-2.5 rounded-app-sm bg-surface-alt"><b>Alamat:</b> ${state.settings.alamat}</div>
               <div class="p-2.5 rounded-app-sm bg-surface-alt"><b>Telepon / Panitia:</b> ${state.settings.telepon} • ${state.settings.panitia}</div>
               <div class="p-2.5 rounded-app-sm bg-surface-alt"><b>Email:</b> ${state.settings.email}</div>
