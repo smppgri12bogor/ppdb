@@ -1642,6 +1642,7 @@
             const r = rows[i]; if (!r || !r[1]) continue;
             const obj = { docs: {} };
             FORM_FIELDS.forEach((k, idx) => { obj[k] = r[idx] !== undefined ? String(r[idx]) : ''; });
+            ['tanggal_lahir','tanggal_daftar'].forEach(k => obj[k] = (obj[k] || '').replace(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/, (m, d, b, t) => `${t}-${b.padStart(2, '0')}-${d.padStart(2, '0')}`));
             if (!obj.id || /^(\d+|-)$/.test(obj.id)) obj.id = `PPDB-IMP-${Date.now()}-${i}`;
             state.students.push(obj); count++;
           }
@@ -2423,7 +2424,7 @@
     function backupJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `Backup_PPDB_${todayISO()}.json`; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = `Backup_PPDB_${todayISO().split('-').reverse().join('-')}.json`; a.click();
       URL.revokeObjectURL(url); showToast('Backup JSON berhasil diunduh (termasuk foto dokumen & pembayaran).');
     }
 
@@ -3066,7 +3067,7 @@ const urutkan = (table, key) => {
   });
   const s = urutan[key];
   if (!s || !rows.length) return;
-  const isi = r => r.children[s.i].querySelector('input:not([type=checkbox])')?.value ?? r.children[s.i].textContent.trim();
+  const isi = r => r.children[s.i].querySelector('input:not([type=checkbox])')?.value ?? r.children[s.i].textContent.trim().replace(/^(\d{2})-(\d{2})-(\d{4})/, '$3-$2-$1');
   const induk = rows[0].parentElement;
   rows.sort((a, b) => { const x = isi(a), y = isi(b), p = angka(x), q = angka(y); return s.n * (p !== null && q !== null ? p - q : x.localeCompare(y, 'id', { numeric:true })); })
     .forEach((r, i) => { r.children[1].textContent = i + 1; induk.appendChild(r); });
@@ -3617,6 +3618,46 @@ wrap('editStudent', pulihkan); wrap('resetStudentForm', peta);
 
 window.printFormulirA4 = id => cetakLengkap(id);
 wrap('renderOrtuPage', () => [...($('kq-ortu')?.children || [])].forEach((c, i) => { c.style.cssText = `background:${['#4f46e5','#0284c7','#059669'][i % 3]};color:#fff`; c.querySelectorAll('*').forEach(e => e.style.color = '#fff'); }));
+})();
+</script>
+<script>
+// ===== TAHAP 7: semua tanggal tampil dd-mm-yyyy (data tersimpan tidak diubah) =====
+(() => {
+const bulan = ['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
+const dua = v => String(v).padStart(2, '0');
+const format = t => String(t)
+  .replace(/(?<![\d-])(\d{4})-(\d{2})-(\d{2})(?!\d)/g, '$3-$2-$1')
+  .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g, (m, d, b, y) => `${dua(d)}-${dua(b)}-${y}`)
+  .replace(/(?:(?:Senin|Selasa|Rabu|Kamis|Jumat|Jum'at|Sabtu|Minggu),?\s+)?\b(\d{1,2}) (Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember|Jan|Feb|Mar|Apr|Jun|Jul|Agu|Sep|Okt|Nov|Des) (\d{4})\b/g, (m, d, b, y) => `${dua(d)}-${dua(bulan.indexOf(b.slice(0, 3).toLowerCase()) + 1)}-${y}`);
+
+const ubah = n => {
+  if (n.nodeType === 3) {
+    if (n.parentElement?.closest('script,style,textarea')) return;
+    const baru = format(n.nodeValue); if (baru !== n.nodeValue) n.nodeValue = baru;
+  } else if (n.nodeType === 1) { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) ubah(t); }
+};
+ubah(document.body);
+new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? ubah(m.target) : m.addedNodes.forEach(ubah)))
+  .observe(document.body, { childList:true, subtree:true, characterData:true });
+
+// Kolom isian tanggal: tampil dd-mm-yyyy, pemilih kalender tetap berfungsi
+document.head.insertAdjacentHTML('beforeend', '<style>input[type=date].tgl-dmy:not(:focus){color:transparent!important;background-repeat:no-repeat;background-position:left center}input[type=date].tgl-dmy:not(:focus)::-webkit-datetime-edit{opacity:0}</style>');
+const gambar = () => document.querySelectorAll('input[type=date]').forEach(i => {
+  const warna = getComputedStyle(document.body).color, tanda = i.value + warna;
+  if (i.dataset.tgl === tanda && i.classList.contains('tgl-dmy')) return;
+  i.dataset.tgl = tanda; i.classList.add('tgl-dmy');
+  const teks = i.value ? format(i.value) : 'dd-mm-yyyy';
+  i.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="110" height="20"><text x="10" y="14" font-family="sans-serif" font-size="13" fill="${warna}">${teks}</text></svg>`)}")`;
+});
+gambar(); setInterval(gambar, 300);
+
+// Ekspor Excel memakai format yang sama
+if (window.XLSX) ['aoa_to_sheet', 'json_to_sheet'].forEach(f => {
+  const asli = XLSX.utils[f];
+  const sel = v => typeof v === 'string' ? format(v) : v;
+  XLSX.utils[f] = (data, ...x) => asli(data.map(r => Array.isArray(r) ? r.map(sel) : Object.fromEntries(Object.entries(r).map(([k, v]) => [k, sel(v)]))), ...x);
+});
+if (window.XLSX) { const tulis = XLSX.writeFile; XLSX.writeFile = (wb, nama, ...x) => tulis(wb, format(nama), ...x); }
 })();
 </script>
 </body>
