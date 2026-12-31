@@ -2710,7 +2710,7 @@ window.saveStudentForm = async () => {
   simpanAsli();
   const s = lama ? state.students.find(x => x.id === o.id) : state.students[n];
   if (!s) return;
-  s.token = lama?.token; if (lama?.no_daftar) s.no_daftar = lama.no_daftar;
+  s.token = lama?.token; if (lama?.no_daftar) s.no_daftar = lama.no_daftar; if (lama?.chat_sembunyi) s.chat_sembunyi = lama.chat_sembunyi;
   if (!s.token) { do { s.token = Math.random().toString(36).slice(2, 8).toUpperCase(); } while (!/\d/.test(s.token) || !/[A-Z]/.test(s.token)); if (!lama) pesan('Data tersimpan. Token Portal Orang Tua: ' + s.token); }
   if (isi) state.parentNotes.push({ id:'N-' + Date.now(), studentId:s.id, text:isi, from:'Panitia', date:new Date().toLocaleString('id-ID') });
   saveState();
@@ -3281,11 +3281,35 @@ const tglID = t => new Date(t ? t + 'T00:00' : Date.now()).toLocaleDateString('i
 // ----- Chat -----
 let kotak, buka = null, ubah = null, klip = '';
 const pilih = new Set(), cek = new Set();
+// Cari percakapan & hapus nama dari daftar chat (data siswa dan pesan tetap ada)
+let kata = '';
+const waktuAkhir = id => Math.max(0, ...state.parentNotes.filter(n => n.studentId === id).map(n => Number(String(n.id).split('-')[1]) || 0));
+const tersembunyi = s => !!s.chat_sembunyi && waktuAkhir(s.id) <= Number(s.chat_sembunyi);
+const dataCari = s => [...Object.entries(s).filter(([k]) => !['docs','id','chat_sembunyi'].includes(k)).map(([, v]) => v), labelStatus(s.status), ...state.parentNotes.filter(n => n.studentId === s.id).map(n => n.text)].join(' ').toLowerCase();
+const saring = () => {
+  let ada = 0;
+  kotak.querySelectorAll('.ch-row').forEach(r => { const tampil = kata ? r.dataset.cari.includes(kata) : !r.dataset.hid; r.style.display = tampil ? '' : 'none'; r.style.opacity = r.dataset.hid ? .6 : ''; if (tampil) ada++; });
+  const info = document.getElementById('ch-info'); if (info) info.textContent = ada ? `${ada} siswa` : 'Tidak ditemukan.';
+};
+const pasangCari = fokus => {
+  kotak.insertAdjacentHTML('afterbegin', '<input id="ch-cari" type="search" autocomplete="off" class="app-input text-xs" placeholder="🔍 Cari nama, token, NISN, NIK, sekolah, HP, isi pesan..."><div id="ch-info" class="text-[11px] text-ink-muted"></div>');
+  const i = document.getElementById('ch-cari');
+  i.value = kata; i.oninput = () => { kata = i.value.trim().toLowerCase(); saring(); }; i.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
+  if (fokus) i.focus();
+  saring();
+};
+window.chSembunyi = id => {
+  const sasaran = id ? [id] : buka ? [buka] : [...cek];
+  if (!sasaran.length) return showToast('Centang nama siswa dulu.', 'info');
+  if (!confirm(`Hapus ${sasaran.length} nama dari daftar chat? Data siswa dan pesannya tetap tersimpan.`)) return;
+  state.students.filter(s => sasaran.includes(s.id)).forEach(s => s.chat_sembunyi = String(Date.now()));
+  cek.clear(); pilih.clear(); buka = null; saveState(); gambar();
+};
 window.chCek = (id, on) => on ? cek.add(id) : cek.delete(id);
 window.chMassal = a => {
   if (buka && a === 'semua') return chAksi('semua');
   if (buka && a === 'pilih') return chAksi('hapus');
-  if (a === 'semua') { state.students.forEach(s => cek.add(s.id)); return gambar(); }
+  if (a === 'semua') { kotak.querySelectorAll('.ch-row').forEach(r => { const c = r.querySelector('.ch-cek'); if (r.style.display !== 'none' && c) cek.add(c.dataset.id); }); return gambar(); }
   const sasaran = buka ? [buka] : a === 'habis' ? state.students.map(s => s.id) : [...cek];
   if (!sasaran.length) return showToast('Centang percakapan siswa dulu.', 'info');
   if (!confirm(`Hapus percakapan ${sasaran.length} siswa?`)) return;
@@ -3297,11 +3321,13 @@ const baru = sid => { const d = simpan('ppdb_chat_dibaca'); return isi(sid).filt
 const lencana = n => n ? `<span class="rounded-full bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5">${n}</span>` : '';
 function gambar(bawah) {
   if (!kotak?.isConnected) return;
+  const fokus = document.activeElement?.id === 'ch-cari';
   const draf = kotak.querySelector('textarea')?.value || '', y = kotak.querySelector('.ch-isi')?.scrollTop || 0;
   if (!buka) {
     const akhir = s => Number(String(isi(s.id).at(-1)?.id || '').split('-')[1]) || 0;
     const l = staf() ? [...state.students].sort((a, b) => akhir(b) - akhir(a)) : state.students.filter(s => s.id === activeSession?.studentId);
-    kotak.innerHTML = `<div class="max-h-80 overflow-y-auto space-y-1">${l.map(s => `<div class="flex items-center gap-2">${kotak.closest('#x-note') ? `<input type="checkbox" class="ch-cek" ${cek.has(s.id) ? 'checked' : ''} onchange="chCek('${esc(s.id)}', this.checked)">` : ''}<button type="button" onclick="chBuka('${esc(s.id)}')" class="w-full flex items-center gap-3 p-2.5 rounded-app-sm bg-surface-alt text-left"><span class="material-symbols-outlined text-emerald-600">account_circle</span><span class="flex-1 min-w-0"><b class="block text-xs truncate">${esc(staf() ? s.nama : 'Panitia PPDB')}</b><span class="block text-[11px] text-ink-muted truncate">${esc(isi(s.id).at(-1)?.text || 'Belum ada pesan')}</span></span>${lencana(baru(s.id))}</button></div>`).join('') || '<div class="text-xs text-ink-muted">Belum ada percakapan.</div>'}</div>`;
+    kotak.innerHTML = `<div class="max-h-80 overflow-y-auto space-y-1">${l.map(s => `<div class="ch-row flex items-center gap-2" data-cari="${esc(dataCari(s))}" data-hid="${kotak.closest('#x-note') && tersembunyi(s) ? 1 : ''}">${kotak.closest('#x-note') ? `<input type="checkbox" class="ch-cek" data-id="${esc(s.id)}" ${cek.has(s.id) ? 'checked' : ''} onchange="chCek('${esc(s.id)}', this.checked)">` : ''}<button type="button" onclick="chBuka('${esc(s.id)}')" class="w-full flex items-center gap-3 p-2.5 rounded-app-sm bg-surface-alt text-left"><span class="material-symbols-outlined text-emerald-600">account_circle</span><span class="flex-1 min-w-0"><b class="block text-xs truncate">${esc(staf() ? s.nama : 'Panitia PPDB')}</b><span class="block text-[11px] text-ink-muted truncate">${esc(isi(s.id).at(-1)?.text || 'Belum ada pesan')}</span></span>${lencana(baru(s.id))}</button>${kotak.closest('#x-note') ? ik('person_remove','text-rose-600','Hapus nama dari daftar chat',`chSembunyi('${esc(s.id)}')`) : ''}</div>`).join('') || '<div class="text-xs text-ink-muted">Belum ada percakapan.</div>'}</div>`;
+    if (kotak.closest('#x-note')) pasangCari(fokus);
     return;
   }
   catat('ppdb_chat_dibaca', isi(buka).filter(n => !milik(n)).map(n => n.id));
@@ -3315,7 +3341,7 @@ function gambar(bawah) {
 }
 const kosongkan = () => { const t = kotak.querySelector('textarea'); if (t) t.value = ''; };
 const pos = t => state.parentNotes.push({ id:uid('N-'), studentId:buka, text:t, date:new Date().toLocaleString('id-ID'), ...(staf() ? { from:'Panitia' } : {}) });
-window.chBuka = id => { if (kotak.querySelector('textarea')) kosongkan(); buka = id || null; ubah = null; pilih.clear(); gambar(true); };
+window.chBuka = id => { const t = id && kotak.closest('#x-note') && state.students.find(x => x.id === id); if (t?.chat_sembunyi) { t.chat_sembunyi = ''; saveState(); } if (kotak.querySelector('textarea')) kosongkan(); buka = id || null; ubah = null; pilih.clear(); gambar(true); };
 window.chPilih = id => { pilih.has(id) ? pilih.delete(id) : pilih.add(id); gambar(); };
 window.chKirim = () => {
   const t = kotak.querySelector('textarea').value.trim(); if (!t) return;
@@ -3352,7 +3378,7 @@ window.chatCek = () => { if (kotak?.isConnected && !buka) gambar(); };
 const pasang = (el, sid) => { if (kotak !== el) { ubah = null; pilih.clear(); } kotak = el; buka = sid; gambar(true); };
 const chatForm = () => {
   if (!staf() || !$('x-note')) return;
-  $('x-note').innerHTML = `<div class="flex flex-wrap items-center gap-1"><b class="text-sm flex-1">Kirim Catatan</b>${ik('select_all','text-indigo-600','Pilih semua',"chMassal('semua')") + ik('delete','text-amber-600','Hapus yang dipilih',"chMassal('pilih')") + ik('delete_forever','text-rose-600','Hapus semua',"chMassal('habis')")}</div><div class="space-y-2"></div>`;
+  $('x-note').innerHTML = `<div class="flex flex-wrap items-center gap-1"><b class="text-sm flex-1">Kirim Catatan</b>${ik('select_all','text-indigo-600','Pilih semua',"chMassal('semua')") + ik('delete','text-amber-600','Hapus yang dipilih',"chMassal('pilih')") + ik('delete_forever','text-rose-600','Hapus semua',"chMassal('habis')") + ik('person_remove','text-slate-500','Hapus nama yang dipilih dari daftar chat',"chSembunyi()")}</div><div class="space-y-2"></div>`;
   pasang($('x-note').lastElementChild, $('f-id').value || null);
 };
 
