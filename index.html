@@ -1350,7 +1350,7 @@
       const recent = [...state.students].slice(-5).reverse();
       document.getElementById('recent-students-tbody').innerHTML = recent.map(s => `
         <tr class="hover:bg-surface-alt/60">
-          <td class="py-2.5 pr-3 font-mono text-xs">${s.id}</td>
+          <td class="py-2.5 pr-3 font-mono text-xs">${noDaftar(s)}</td>
           <td class="py-2.5 px-3 font-semibold">${s.nama}</td>
           <td class="py-2.5 px-3">${s.jk}</td>
           <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] bg-primary-soft text-primary font-semibold">${s.jalur}</span></td>
@@ -1401,6 +1401,7 @@
     }
 
     const labelStatus = s => ({ Terverifikasi:'Sedang Proses Verifikasi', Ditolak:'Tidak Lolos' })[s] || s;
+    function noDaftar(s) { return s?.no_daftar || '-'; }
     function statusBadge(st) {
       const map = { 'Diterima': 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', 'Terverifikasi': 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300', 'Menunggu': 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', 'Ditolak': 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' };
       return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[st] || 'bg-gray-100 text-gray-700'}">${labelStatus(st)}</span>`;
@@ -1439,7 +1440,7 @@
       FORM_FIELDS.forEach(k => { const el = document.getElementById('f-' + k); if (el) el.value = s[k] !== undefined ? s[k] : ''; });
       currentFormDocs = s.docs ? JSON.parse(JSON.stringify(s.docs)) : {};
       renderStudentDocPreviews();
-      document.getElementById('form-mode-title').textContent = `Edit Pendaftar — ${s.id}`;
+      document.getElementById('form-mode-title').textContent = `Edit Pendaftar — ${noDaftar(s)}`;
       navigateTo('formulir');
     }
 
@@ -1609,7 +1610,7 @@
       'Asal Sekolah','No Peserta Ujian','No Seri Ijazah','Jalur Pendaftaran','Gelombang','Status Pendaftaran','Tanggal Daftar'
     ];
 
-    function studentToDapodikRow(s) { return FORM_FIELDS.map(k => s[k] !== undefined ? s[k] : ''); }
+    function studentToDapodikRow(s) { return FORM_FIELDS.map(k => k === 'id' ? noDaftar(s) : s[k] !== undefined ? s[k] : ''); }
 
     function exportDapodikExcel() {
       const ws = XLSX.utils.aoa_to_sheet([DAPODIK_HEADERS, ...state.students.map(studentToDapodikRow)]);
@@ -1637,7 +1638,7 @@
             const r = rows[i]; if (!r || !r[1]) continue;
             const obj = { docs: {} };
             FORM_FIELDS.forEach((k, idx) => { obj[k] = r[idx] !== undefined ? String(r[idx]) : ''; });
-            if (!obj.id) obj.id = `PPDB-IMP-${Date.now()}-${i}`;
+            if (!obj.id || /^(\d+|-)$/.test(obj.id)) obj.id = `PPDB-IMP-${Date.now()}-${i}`;
             state.students.push(obj); count++;
           }
           saveState(); renderStudentsTable(); showToast(`${count} data siswa berhasil diimpor dari Excel!`);
@@ -1711,7 +1712,7 @@
           </div>
           <div class="shrink-0 text-right">
             ${payBadge(getStudentPaymentStatus(s.id))}
-            <div class="text-[10px] font-mono text-ink-muted mt-0.5">${s.id}</div>
+            <div class="text-[10px] font-mono text-ink-muted mt-0.5">${noDaftar(s)}</div>
           </div>
         </button>
       `).join('') || `<div class="p-3 text-center text-xs text-ink-muted">Tidak ditemukan pendaftar dengan kata kunci tersebut.</div>`;
@@ -1757,7 +1758,7 @@
                 <h3 class="font-display font-bold text-lg">${s.nama}</h3>
                 ${payBadge(getStudentPaymentStatus(s.id))}
               </div>
-              <div class="text-xs text-ink-muted mt-0.5">${s.id} • ${s.asal_sekolah || '-'} • NISN: ${s.nisn || '-'} • NIK: ${s.nik || '-'}</div>
+              <div class="text-xs text-ink-muted mt-0.5">${noDaftar(s)} • ${s.asal_sekolah || '-'} • NISN: ${s.nisn || '-'} • NIK: ${s.nik || '-'}</div>
             </div>
             <div class="flex flex-wrap gap-2 items-center">
               <button onclick="printThermal80Bulk('${s.id}', '${today}', '${today}')" class="btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
@@ -1946,7 +1947,7 @@
         <div style="font-size:11px; margin-bottom:6px;">
           <div>Periode : ${startDate === endDate ? startDate : startDate + ' s/d ' + endDate}</div>
           <div>Siswa   : ${s.nama}</div>
-          <div>No. Reg : ${s.id}</div>
+          <div>No. Reg : ${noDaftar(s)}</div>
           <div>Kasir   : ${st.panitia}</div>
         </div>
         <div style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:5px 0; margin:6px 0;">
@@ -1983,7 +1984,7 @@
     function exportPaymentsExcel() {
       const rows = state.payments.map(p => {
         const s = state.students.find(x => x.id === p.studentId);
-        return { 'No Kwitansi': p.id, 'Tanggal': p.date, 'No Daftar': p.studentId, 'Nama Siswa': s ? s.nama : '-', 'Item': p.item, 'Label': p.labelCicilan || '-', 'Metode': p.method, 'Nominal': p.amount, 'Keterangan': p.note };
+        return { 'No Kwitansi': p.id, 'Tanggal': p.date, 'No Daftar': noDaftar(s), 'Nama Siswa': s ? s.nama : '-', 'Item': p.item, 'Label': p.labelCicilan || '-', 'Metode': p.method, 'Nominal': p.amount, 'Keterangan': p.note };
       });
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Pembayaran');
@@ -2003,7 +2004,7 @@
         </div>
         <div style="font-size:11px; margin-bottom:6px;">
           <div>No. Kwitansi : ${p.id}</div><div>Tanggal      : ${p.date}</div>
-          <div>Siswa        : ${s.nama || '-'}</div><div>No. Daftar   : ${s.id || '-'}</div>
+          <div>Siswa        : ${s.nama || '-'}</div><div>No. Daftar   : ${noDaftar(s)}</div>
           <div>Kasir/Panitia: ${st.panitia}</div>
         </div>
         <div style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:5px 0; margin:6px 0;">
@@ -2058,7 +2059,7 @@
       document.getElementById('print-area').innerHTML = `
         ${kopHtml}
         <h2 style="text-align:center; font-size:15px; margin-bottom:4px;">FORMULIR PENDAFTARAN PESERTA DIDIK BARU</h2>
-        <div style="text-align:center; font-size:12px; margin-bottom:14px;">${st.kegiatan} • No. Daftar: <b>${s.id}</b></div>
+        <div style="text-align:center; font-size:12px; margin-bottom:14px;">${st.kegiatan} • No. Daftar: <b>${noDaftar(s)}</b></div>
         <div style="display:flex; justify-content:space-between; gap:16px;">
           <table style="flex:1; border-collapse:collapse; font-size:11.5px;">
             <tr><td colspan="2" style="background:#eee; font-weight:bold; padding:4px;">A. DATA PRIBADI</td></tr>
@@ -2079,7 +2080,7 @@
           <div style="width:110px; height:140px; border:1px solid #000; display:flex; align-items:center; justify-content:center; font-size:10px; text-align:center; overflow:hidden;">${foto3x4}</div>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:34px; text-align:center; font-size:12px;">
-          <div style="width:200px;"><div>Mengetahui,</div><div>Kepala Sekolah</div><div style="height:58px;">${st.ttd ? `<img src="${st.ttd}" style="height:52px; object-fit:contain;" />` : ''}</div><div><b><u>${st.kepsek}</u></b></div><div>NIP. ${st.nip_kepsek}</div></div>
+          <div></div>
           <div style="width:200px;"><div>${st.kota}, ${s.tanggal_daftar}</div><div>Panitia PPDB,</div><div style="height:58px;"></div><div><b><u>${st.panitia}</u></b></div></div>
         </div>`;
       setTimeout(() => { window.print(); document.body.className = ''; }, 150);
@@ -2186,8 +2187,8 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-              <span>No. Daftar: <b class="font-mono text-ink">${s.id}</b></span>
-              <button onclick="copyText('${s.id}', 'No. Daftar')" class="px-1.5 py-0.5 rounded bg-primary-soft text-primary text-[10px] font-semibold">Salin</button>
+              <span>No. Daftar: <b class="font-mono text-ink">${noDaftar(s)}</b></span>
+              <button onclick="copyText('${noDaftar(s)}', 'No. Daftar')" class="px-1.5 py-0.5 rounded bg-primary-soft text-primary text-[10px] font-semibold">Salin</button>
               <span>• NISN: <b class="font-mono text-ink">${s.nisn || '-'}</b></span>
               <span>• ${s.jalur} (${s.gelombang})</span>
             </div>
@@ -2495,7 +2496,7 @@ window.cetakRincian = (id, kumpul) => {
   const fees = (st.fees || []).map(f => { const p = getItemPaid(id, f.name); return { n:f.name, a:Number(f.amount), p, s:Math.max(0, f.amount - p), k: p >= f.amount ? 'Lunas' : p ? 'Cicilan' : 'Belum Bayar' }; }).sort((a, b) => (a.k === 'Lunas') - (b.k === 'Lunas'));
   const jml = k => fees.reduce((t, f) => t + (Number(f[k]) || 0), 0);
   // const siswa = [['Nama', s.nama], ['No. Daftar', s.id], ['NISN', s.nisn || '-'], ['NIK', s.nik || '-'], ['Asal Sekolah', s.asal_sekolah || '-']];
-const siswa = [['Nama', s.nama], ['No. Daftar', s.id], ['NISN', s.nisn || '-'], ['Asal Sekolah', s.asal_sekolah || '-']];
+const siswa = [['Nama', s.nama], ['No. Daftar', noDaftar(s)], ['NISN', s.nisn || '-'], ['Asal Sekolah', s.asal_sekolah || '-']];
 
   const tSiswa = `<table style="width:100%;border-collapse:collapse;margin:8px 0">${siswa.map(([a, b]) => `<tr>${td('<b>' + a + '</b>')}${td(esc(b))}</tr>`).join('')}</table>`;
   const tBiaya = `<table style="width:100%;border-collapse:collapse;margin:12px 0"><tr style="background:#eee;font-weight:bold">${['No','Item','Tagihan','Dibayar','Sisa','Status'].map(x => td(x)).join('')}</tr>${fees.map((f, i) => `<tr>${td(i + 1)}${td(esc(f.n))}${td(formatRp(f.a), 1)}${td(formatRp(f.p), 1)}${td(formatRp(f.s), 1)}${td(f.k)}</tr>`).join('')}<tr style="font-weight:bold"><td colspan="2" style="border:1px solid #000;padding:5px 7px">TOTAL</td>${td(formatRp(jml('a')), 1)}${td(formatRp(jml('p')), 1)}${td(formatRp(jml('s')), 1)}${td('')}</tr><tr style="font-weight:bold;background:#eee"><td colspan="4" style="border:1px solid #000;padding:5px 7px">TOTAL SISA TUNGGAKAN</td>${td(formatRp(jml('s')), 1)}${td(jml('s') ? 'Belum Lunas' : 'Lunas')}</tr></table>`;
@@ -2583,13 +2584,23 @@ const peta = () => {
   const { gas_url, dark, ...s } = state.settings; add('settings', { ...s, id:'settings' });
   return m;
 };
+const pakaiNomor = nomor => {
+  let ubah = false;
+  [['students','no_daftar'], ['tokens','no']].forEach(([k, f]) => Object.entries(nomor?.[k] || {}).forEach(([id, n]) => {
+    const o = (state[k] || []).find(x => x.id === id), key = k + '|' + id;
+    if (!o || String(o[f]) === String(n)) return;
+    o[f] = n; ubah = true;
+    if (base[key]) base[key] = JSON.stringify({ ...JSON.parse(base[key]), [f]:n });
+  }));
+  if (ubah) { saveState(); if (!$('page-pendaftar').classList.contains('hidden')) renderStudentsTable(); }
+};
 const kirim = () => antre = antre.then(async () => {
   if (!ready) return;
   const now = peta();
   const ups = Object.keys(now).filter(k => now[k] !== base[k]).map(k => [k.split('|')[0], JSON.parse(now[k])]);
   const dels = Object.keys(base).filter(k => !(k in now)).map(k => k.split('|'));
   if (!ups.length && !dels.length) return;
-  try { const r = await api({ v2:'push', code:kode, ups, dels }); if (!r.ok) throw r; base = now; }
+  try { const r = await api({ v2:'push', code:kode, ups, dels }); if (!r.ok) throw r; base = now; pakaiNomor(r.nomor); }
   catch (e) { showToast('Gagal menyimpan. Akan dicoba lagi saat ada perubahan.', 'error'); }
 });
 window.saveState = () => {
@@ -2695,7 +2706,7 @@ window.saveStudentForm = async () => {
   simpanAsli();
   const s = lama ? state.students.find(x => x.id === o.id) : state.students[n];
   if (!s) return;
-  s.token = lama?.token;
+  s.token = lama?.token; if (lama?.no_daftar) s.no_daftar = lama.no_daftar;
   if (!s.token) { do { s.token = Math.random().toString(36).slice(2, 8).toUpperCase(); } while (!/\d/.test(s.token) || !/[A-Z]/.test(s.token)); if (!lama) pesan('Data tersimpan. Token Portal Orang Tua: ' + s.token); }
   if (isi) state.parentNotes.push({ id:'N-' + Date.now(), studentId:s.id, text:isi, from:'Panitia', date:new Date().toLocaleString('id-ID') });
   saveState();
@@ -3085,10 +3096,10 @@ window.renderStudentsTable = () => {
   let t = $('pd-t');
   if (!t) { t = $('students-tbody').closest('table'); t.id = 'pd-t'; t.className = 'w-full text-xs text-left'; t.closest('.app-card').classList.add('p-5'); }
   const v = i => $(i)?.value || '', q = v('filter-search').toLowerCase(), fj = v('filter-jalur'), fs = v('filter-status'), fb = v('filter-bayar');
-  const list = state.students.filter(s => (!q || [s.id, s.nama, s.nisn, s.nik, s.asal_sekolah].join(' ').toLowerCase().includes(q)) && (!fj || s.jalur === fj) && (!fs || String(s.status).startsWith(fs)) && (!fb || getStudentPaymentStatus(s.id) === fb));
-  susun(t, tombolHapus('pd-t'), ['No. Daftar','Nama / NISN','L/P','Asal Sekolah','Jalur / Gel','Status','Pembayaran'], list.map(s => ({ id:s.id,
-    sel:[`<span class="font-mono whitespace-nowrap">${esc(s.id)}</span>`, `<div class="font-semibold">${esc(s.nama)}</div><div class="text-[11px] text-ink-muted">NISN: ${esc(s.nisn || '-')} • NIK: ${esc(s.nik || '-')}</div>`, esc(s.jk), esc(s.asal_sekolah || '-'), `<div class="font-semibold text-primary">${esc(s.jalur)}</div><div class="text-[11px] text-ink-muted">${esc(s.gelombang)}</div>`, statusBadge(s.status), `${bayar(s.id)}<div class="text-[10px] text-ink-muted">${formatRp(getStudentPaid(s.id))}</div>`],
-    aksi: ikon('print', 'text-indigo-600', 'Cetak Formulir A4', `printFormulirA4('${esc(s.id)}')`) + ikon('edit', 'text-sky-600', 'Edit', `editStudent('${esc(s.id)}')`) + (boleh('daftar_hapus') ? ikon('delete', 'text-rose-600', 'Hapus', `deleteStudent('${esc(s.id)}')`) : '') })));
+  const list = state.students.filter(s => (!q || [s.no_daftar, s.token, s.nama, s.nisn, s.nik, s.asal_sekolah].join(' ').toLowerCase().includes(q)) && (!fj || s.jalur === fj) && (!fs || String(s.status).startsWith(fs)) && (!fb || getStudentPaymentStatus(s.id) === fb));
+  susun(t, tombolHapus('pd-t'), ['No. Daftar','Nama','TOKEN','L/P','Asal Sekolah','Jalur / Gel','Status','Pembayaran'], list.map(s => ({ id:s.id,
+    sel:[`<span class="font-mono">${esc(noDaftar(s))}</span>`, `<div class="font-semibold">${esc(s.nama)}</div>`, `<span class="font-mono font-bold">${esc(s.token || '-')}</span>`, esc(s.jk), esc(s.asal_sekolah || '-'), `<div class="font-semibold text-primary">${esc(s.jalur)}</div><div class="text-[11px] text-ink-muted">${esc(s.gelombang)}</div>`, statusBadge(s.status), `${bayar(s.id)}<div class="text-[10px] text-ink-muted">${formatRp(getStudentPaid(s.id))}</div>`],
+    aksi: ikon('print', 'text-indigo-600', 'Cetak Formulir A4', `cetakLengkap('${esc(s.id)}')`) + ikon('edit', 'text-sky-600', 'Edit', `editStudent('${esc(s.id)}')`) + (boleh('daftar_hapus') ? ikon('delete', 'text-rose-600', 'Hapus', `deleteStudent('${esc(s.id)}')`) : '') })));
   urutkan(t, 'daftar');
 };
 
@@ -3351,7 +3362,7 @@ window.cetakDiterima = id => {
   if (!s || s.status !== 'Diterima') return;
   const logo = v => v ? `<img src="${v}" style="width:22mm;height:22mm;object-fit:contain">` : '<span style="width:22mm"></span>';
   const kop = c.kop ? `<img src="${c.kop}" style="width:100%;display:block">` : `<div style="display:flex;align-items:center;gap:10px;border-bottom:3px double #000;padding-bottom:8px">${logo(c.logo)}<div style="flex:1;text-align:center"><b style="font-size:19px;text-transform:uppercase">${esc(c.nama_sekolah)}</b><br>${esc(c.alamat)}<br>Telp: ${esc(c.telepon)} | ${esc(c.email)}</div>${logo(c.logo2)}</div>`;
-  const data = [['Nama', s.nama], ['No. Pendaftaran', s.id], ['NISN', s.nisn || '-'], ['Tempat, Tanggal Lahir', `${s.tempat_lahir || '-'}, ${s.tanggal_lahir ? tglID(s.tanggal_lahir) : '-'}`], ['Asal Sekolah', s.asal_sekolah || '-'], ['Jalur / Gelombang', `${s.jalur} / ${s.gelombang}`]];
+  const data = [['Nama', s.nama], ['No. Pendaftaran', noDaftar(s)], ['NISN', s.nisn || '-'], ['Tempat, Tanggal Lahir', `${s.tempat_lahir || '-'}, ${s.tanggal_lahir ? tglID(s.tanggal_lahir) : '-'}`], ['Asal Sekolah', s.asal_sekolah || '-'], ['Jalur / Gelombang', `${s.jalur} / ${s.gelombang}`]];
   document.body.appendChild($('print-area'));
   $('print-area').innerHTML = `<div style="color:#000;font:13px/1.6 'Times New Roman',serif">${kop}<h3 style="text-align:center;margin:18px 0;font-weight:bold;text-decoration:underline">SURAT BUKTI DITERIMA PESERTA DIDIK BARU</h3><p>Berdasarkan hasil seleksi ${esc(c.kegiatan)} Tahun Ajaran ${esc(c.tahun_ajaran)}, Panitia menyatakan bahwa:</p><table style="margin:10px 0 10px 8mm">${data.map(([a, b]) => `<tr><td style="width:48mm">${a}</td><td>: ${esc(b)}</td></tr>`).join('')}</table><p style="text-align:center;font-size:18px;font-weight:bold;border:2px solid #000;padding:8px;margin:16px 0">DITERIMA</p><p>sebagai peserta didik baru di ${esc(c.nama_sekolah)}. Surat ini harap disimpan dan dibawa saat daftar ulang.</p><div style="margin:36px 0 0 auto;width:230px;text-align:center">${esc(c.kota)}, ${tglID()}<br>Panitia PPDB,<div style="height:70px"></div><b><u>${esc(c.panitia)}</u></b></div></div>`;
   document.body.className = 'print-a4';
@@ -3440,6 +3451,41 @@ wrap('renderSettingsPage', () => { ['bendahara_ppdb','bendahara'].forEach(k => $
 const reset = window.confirmResetDemo;
 window.confirmResetDemo = async () => { await reset(); if (!activeSession) ['ppdb_chat_dibaca','ppdb_terima','ppdb_umum'].forEach(k => localStorage.removeItem(k)); };
 })();
+</script>
+<script>
+// ===== TAHAP 5: Formulir lengkap satu lembar A4 (Data Pendaftar) =====
+window.cetakLengkap = id => {
+  const s = state.students.find(x => x.id === id), c = state.settings; if (!s) return;
+  const $ = i => document.getElementById(i);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, x => '&#' + x.charCodeAt(0) + ';');
+  const bagian = ['Data Pribadi Peserta Didik', 'Data Ayah Kandung', 'Data Ibu Kandung', 'Data Wali', 'Data Periodik'];
+  const kartu = [...document.querySelectorAll('#student-form .app-card')];
+  const baris = (label, v) => `<div style="display:flex;gap:4px;border-bottom:1px dotted #999;break-inside:avoid"><span style="width:42%">${esc(label)}</span><span style="flex:1;font-weight:bold;overflow-wrap:anywhere">${esc(v || '-')}</span></div>`;
+  const isi = bagian.map((nama, i) => {
+    const k = kartu.find(x => x.querySelector('h3')?.textContent.includes(nama)); if (!k) return '';
+    const data = [...k.querySelectorAll('[id^="f-"]')].filter(e => e.type !== 'hidden' && e.id !== 'f-status').map(e => {
+      const key = e.id.slice(2), label = e.parentElement.querySelector('label')?.textContent.replace('*', '').trim() || key;
+      return baris(label, key === 'jk' ? ({ L:'Laki-laki', P:'Perempuan' }[s.jk] || s.jk) : s[key]);
+    });
+    if (i === 4) data.push(baris('Status Pendaftaran', labelStatus(s.status)));
+    return `<div style="background:#ddd;font-weight:bold;padding:2px 5px;margin:5px 0 2px">${'ABCDE'[i]}. ${esc(k.querySelector('h3').textContent.trim())}</div><div style="display:grid;grid-template-columns:1fr 1fr;column-gap:14px">${data.join('')}</div>`;
+  }).join('');
+  const kop = c.kop ? `<img src="${c.kop}" style="width:100%;max-height:25mm;object-fit:contain">` : `<div style="text-align:center;border-bottom:3px double #000;padding-bottom:4px"><b style="font-size:16px">${esc(c.nama_sekolah)}</b><br>NPSN: ${esc(c.npsn)} • ${esc(c.alamat)}</div>`;
+  const foto = s.docs?.foto3x4 ? `<img src="${s.docs.foto3x4}" style="width:100%;height:100%;object-fit:cover">` : 'Pas Foto<br>3 x 4';
+  const ttd = (atas, nama, gambar, bawah) => `<div style="width:200px">${atas}<div style="height:42px">${gambar ? `<img src="${gambar}" style="height:40px;margin:auto">` : ''}</div><b><u>${esc(nama)}</u></b>${bawah || ''}</div>`;
+  document.body.appendChild($('print-area'));
+  $('print-area').innerHTML = `<div id="lembar" style="color:#000;font:9.5px/1.35 Arial,sans-serif">${kop}<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;text-align:center"><b style="font-size:13px">FORMULIR PENDAFTARAN PESERTA DIDIK BARU</b><br>${esc(c.kegiatan)}<br>No. Daftar: <b>${esc(noDaftar(s))}</b> • Token: <b>${esc(s.token || '-')}</b></div><div style="width:22mm;height:29mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden">${foto}</div></div>${isi}<div style="display:flex;justify-content:space-between;text-align:center;margin-top:10px;break-inside:avoid">${ttd('Mengetahui,<br>Kepala Sekolah', c.kepsek, c.ttd, '<br>NIP. ' + esc(c.nip_kepsek))}${ttd(esc(c.kota) + ', ' + esc(s.tanggal_daftar) + '<br>Panitia PPDB,', c.panitia)}</div></div>`;
+  document.body.className = 'print-a4';
+  document.head.insertAdjacentHTML('beforeend', '<style id="css-lengkap">@media print{@page{size:A4 portrait;margin:8mm}html,body{margin:0!important;padding:0!important;min-height:0!important;height:auto!important}body>*:not(#print-area){display:none!important}body.print-a4 #print-area{width:100%!important;padding:0!important}}</style>');
+  setTimeout(() => {
+    // Perkecil otomatis bila isian panjang, agar tetap satu lembar
+    const area = $('print-area'), lama = area.style.cssText;
+    area.style.cssText = 'display:block;position:absolute;left:-9999px;width:194mm';
+    const skala = Math.min(1, 1040 / $('lembar').offsetHeight);
+    area.style.cssText = lama; $('lembar').style.zoom = skala;
+    window.print(); $('css-lengkap').remove(); document.body.className = '';
+  }, 300);
+};
 </script>
 </body>
 </html>
