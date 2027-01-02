@@ -2077,11 +2077,12 @@
           </table>
           <div style="width:110px; height:140px; border:1px solid #000; display:flex; align-items:center; justify-content:center; font-size:10px; text-align:center; overflow:hidden;">${foto3x4}</div>
         </div>
-        <div style="display:flex; justify-content:space-between; margin-top:34px; text-align:center; font-size:12px;">
-          <!--<div style="width:200px;"><div>Mengetahui,</div><div>Kepala Sekolah</div><div style="height:58px;">${st.ttd ? `<img src="${st.ttd}" style="height:52px; object-fit:contain;" />` : ''}</div><div><b><u>${st.kepsek}</u></b></div><div>NIP. ${st.nip_kepsek}</div></div> -->
-          
-          <div style="width:200px;"><div>${st.kota}, ${s.tanggal_daftar}</div><div>Panitia PPDB,</div><div style="height:58px;"></div><div><b><u>${st.panitia}</u></b></div></div>
-        </div>`;
+        <div style="display:flex; justify-content:flex-end; margin-top:34px; text-align:center; font-size:12px;"> 
+        <!--<div style="width:200px;"><div>Mengetahui,</div><div>Kepala Sekolah</div><div style="height:58px;">${st.ttd ? `<img src="${st.ttd}" style="height:52px; object-fit:contain;" />` : ''}</div><div><b><u>${st.kepsek}</u></b></div><div>NIP. ${st.nip_kepsek}</div></div> --> 
+        <div style="width:200px;"><div>${st.kota}, ${s.tanggal_daftar}</div><div>Panitia PPDB,</div>
+        <!--<div style="height:58px;"></div> -->
+        <div><b><u>${st.panitia}</u></b></div></div> </div>`;
+
       setTimeout(() => { window.print(); document.body.className = ''; }, 150);
     }
 
