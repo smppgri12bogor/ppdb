@@ -561,77 +561,58 @@
                   <!-- Foto KK -->
                   <div class="p-3 rounded-app-sm border border-line bg-surface-alt space-y-2">
                     <div class="text-xs font-bold">Foto Kartu Keluarga</div>
-                    <div id="doc-preview-kk" class="h-28 rounded-app-sm bg-surface border border-dashed border-line flex items-center justify-center overflow-hidden text-[11px] text-ink-muted text-center px-2">Belum ada foto</div>
-                    <div id="doc-size-kk" class="text-[10px] text-ink-muted text-center">—</div>
                     <div class="flex gap-1.5">
-                      <label class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">upload_file</span> File
+                      <label title="Tambah file" class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">upload_file</span>
                         <input type="file" accept="image/*" class="hidden" onchange="handleStudentDocUpload(event, 'kk')" />
                       </label>
-                      <label class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">photo_camera</span> Kamera
+                      <label title="Kamera" class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">photo_camera</span>
                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleStudentDocUpload(event, 'kk')" />
                       </label>
-                      <button type="button" onclick="removeStudentDoc('kk')" title="Hapus" class="btn-outline px-2 py-1.5 text-[11px] text-rose-500">
-                        <span class="material-symbols-outlined text-[14px]">delete</span>
-                      </button>
                     </div>
                   </div>
                   <!-- Foto Akte Kelahiran -->
                   <div class="p-3 rounded-app-sm border border-line bg-surface-alt space-y-2">
                     <div class="text-xs font-bold">Foto Akte Kelahiran</div>
-                    <div id="doc-preview-akte" class="h-28 rounded-app-sm bg-surface border border-dashed border-line flex items-center justify-center overflow-hidden text-[11px] text-ink-muted text-center px-2">Belum ada foto</div>
-                    <div id="doc-size-akte" class="text-[10px] text-ink-muted text-center">—</div>
                     <div class="flex gap-1.5">
-                      <label class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">upload_file</span> File
+                      <label title="Tambah file" class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">upload_file</span>
                         <input type="file" accept="image/*" class="hidden" onchange="handleStudentDocUpload(event, 'akte')" />
                       </label>
-                      <label class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">photo_camera</span> Kamera
+                      <label title="Kamera" class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">photo_camera</span>
                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleStudentDocUpload(event, 'akte')" />
                       </label>
-                      <button type="button" onclick="removeStudentDoc('akte')" title="Hapus" class="btn-outline px-2 py-1.5 text-[11px] text-rose-500">
-                        <span class="material-symbols-outlined text-[14px]">delete</span>
-                      </button>
                     </div>
                   </div>
                   <!-- Foto Rapor -->
                   <div class="p-3 rounded-app-sm border border-line bg-surface-alt space-y-2">
                     <div class="text-xs font-bold">Foto Rapor</div>
-                    <div id="doc-preview-rapor" class="h-28 rounded-app-sm bg-surface border border-dashed border-line flex items-center justify-center overflow-hidden text-[11px] text-ink-muted text-center px-2">Belum ada foto</div>
-                    <div id="doc-size-rapor" class="text-[10px] text-ink-muted text-center">—</div>
                     <div class="flex gap-1.5">
-                      <label class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">upload_file</span> File
+                      <label title="Tambah file" class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">upload_file</span>
                         <input type="file" accept="image/*" class="hidden" onchange="handleStudentDocUpload(event, 'rapor')" />
                       </label>
-                      <label class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">photo_camera</span> Kamera
+                      <label title="Kamera" class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">photo_camera</span>
                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleStudentDocUpload(event, 'rapor')" />
                       </label>
-                      <button type="button" onclick="removeStudentDoc('rapor')" title="Hapus" class="btn-outline px-2 py-1.5 text-[11px] text-rose-500">
-                        <span class="material-symbols-outlined text-[14px]">delete</span>
-                      </button>
                     </div>
                   </div>
                   <!-- Foto 3x4 -->
                   <div class="p-3 rounded-app-sm border border-line bg-surface-alt space-y-2">
                     <div class="text-xs font-bold">Foto 3x4</div>
-                    <div id="doc-preview-foto3x4" class="h-28 rounded-app-sm bg-surface border border-dashed border-line flex items-center justify-center overflow-hidden text-[11px] text-ink-muted text-center px-2">Belum ada foto</div>
-                    <div id="doc-size-foto3x4" class="text-[10px] text-ink-muted text-center">—</div>
                     <div class="flex gap-1.5">
-                      <label class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">upload_file</span> File
+                      <label title="Tambah file" class="btn-soft px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">upload_file</span>
                         <input type="file" accept="image/*" class="hidden" onchange="handleStudentDocUpload(event, 'foto3x4')" />
                       </label>
-                      <label class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">photo_camera</span> Kamera
+                      <label title="Kamera" class="btn-outline px-2 py-1.5 text-[11px] flex-1 text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                        <span class="material-symbols-outlined text-[22px]">photo_camera</span>
                         <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleStudentDocUpload(event, 'foto3x4')" />
                       </label>
-                      <button type="button" onclick="removeStudentDoc('foto3x4')" title="Hapus" class="btn-outline px-2 py-1.5 text-[11px] text-rose-500">
-                        <span class="material-symbols-outlined text-[14px]">delete</span>
-                      </button>
+
                     </div>
                   </div>
                 </div>
@@ -2624,6 +2605,14 @@ async function muatFoto() {
   for (const s of state.students) { if (!ready) return; await foto(s, 'students|' + s.id); }
   saveState();
 }
+window.muatBerkas = n => foto(n.file, 'parentNotes|' + n.id);
+// Sebelum backup: pastikan semua foto & lampiran di Drive sudah terunduh
+window.siapkanBackup = async () => {
+  if (!kode) return;
+  await foto(state.settings, 'settings|settings');
+  for (const s of state.students) await foto(s, 'students|' + s.id);
+  for (const n of state.parentNotes) if (n.file) await window.muatBerkas(n);
+};
 async function tarik(code) {
   ready = false;
   const r = await api({ v2:'pull', code });
@@ -3224,12 +3213,11 @@ window.tnCetak = () => {
 wrap('navigateTo', p => { if (p === 'token') tnIsi(); });
 
 // ===== Pratinjau foto dokumen (perbesar / perkecil) =====
-const lebar = {};
 $('student-docs-upload-grid').insertAdjacentHTML('afterend', '<div id="ps-prev" class="space-y-2"></div>');
 wrap('renderStudentDocPreviews', () => {
-  $('ps-prev').innerHTML = DOC_KEYS.filter(k => currentFormDocs?.[k]).map(k => { const w = lebar[k] || 360; return `<div class="p-2 rounded-app-sm border border-line bg-surface-alt" ondragover="event.preventDefault()" ondrop="psDropImage('${k}',event)"><div class="flex flex-wrap items-center gap-2 mb-2"><b class="text-xs uppercase">${k}</b><label class="btn-soft px-2 py-1 text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="handleStudentDocUpload(event,'${k}')"></label><button type="button" onclick="removeStudentDoc('${k}')" class="btn-outline px-2 py-1 text-[10px] text-rose-600">Hapus</button><input type="range" min="120" max="720" step="10" value="${w}" oninput="psResizeBox(this,'${k}')" class="w-28 accent-primary"><span class="ps-img-w text-[10px] text-ink-muted">${w}px</span></div><div class="overflow-auto"><img src="${esc(currentFormDocs[k])}" alt="${k}" style="width:${w}px;max-width:none"></div></div>`; }).join('');
+  $('ps-prev').innerHTML = DOC_KEYS.filter(k => currentFormDocs?.[k]).map(k => { const w = state.settings.lebar_foto?.[k] || 360; return `<div class="p-2 rounded-app-sm border border-line bg-surface-alt" ondragover="event.preventDefault()" ondrop="psDropImage('${k}',event)"><div class="flex flex-wrap items-center gap-2 mb-2"><b class="text-xs uppercase">${k}</b><span class="text-[10px] text-ink-muted">${currentFormDocs[k].startsWith('data:') ? formatBytes(dataUrlByteSize(currentFormDocs[k])) : ''}</span><label class="btn-soft px-2 py-1 text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="handleStudentDocUpload(event,'${k}')"></label><button type="button" onclick="removeStudentDoc('${k}')" class="btn-outline px-2 py-1 text-[10px] text-rose-600">Hapus</button><input type="range" min="120" max="720" step="10" value="${w}" oninput="psResizeBox(this,'${k}')" onchange="saveState()" class="w-28 accent-primary"><span class="ps-img-w text-[10px] text-ink-muted">${w}px</span></div><div class="overflow-auto"><img src="${esc(currentFormDocs[k])}" alt="${k}" style="width:${w}px;max-width:none"></div></div>`; }).join('');
 });
-window.psResizeBox = (el, k) => { lebar[k] = Number(el.value); const box = el.closest('[ondrop]'); box.querySelector('img').style.width = el.value + 'px'; box.querySelector('.ps-img-w').textContent = el.value + 'px'; };
+window.psResizeBox = (el, k) => { state.settings.lebar_foto = { ...state.settings.lebar_foto, [k]: Number(el.value) }; const box = el.closest('[ondrop]'); box.querySelector('img').style.width = el.value + 'px'; box.querySelector('.ps-img-w').textContent = el.value + 'px'; };
 window.psDropImage = (k, e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('image/')) handleStudentDocUpload({ target:{ files:[f], value:'' } }, k); };
 wrap('navigateTo', p => { if (p === 'formulir') $('student-docs-upload-grid').parentElement.classList.toggle('hidden', !(['super_admin','panitia'].includes(activeSession?.role) || (state.settings.izin || {}).form_foto === false)); });
 
@@ -3248,14 +3236,14 @@ wrap('renderSettingsPage', () => {
 wrap('renderRekapPage', () => [...$('rekap-content').children].find(c => c.querySelector('h3')?.textContent.trim() === 'Rekap Keuangan PPDB')?.classList.toggle('hidden', activeSession?.role === 'panitia' && (state.settings.izin || {}).rekap_keu !== false));
 
 // Reset data: kembalikan juga ukuran foto dan pencarian token
-wrap('loadState', () => { Object.keys(lebar).forEach(k => delete lebar[k]); $('tn-q').value = ''; });
+wrap('loadState', () => { $('tn-q').value = ''; });
 
 // Reset data: bersihkan juga urutan kolom, filter, dan tanda pesan dibaca
 const resetAsli = window.confirmResetDemo;
 window.confirmResetDemo = async () => {
   await resetAsli();
   if (activeSession) return;
-  urutan = {}; pilih.clear(); localStorage.removeItem('ppdb_chat_dibaca');
+  urutan = {}; pilih.clear(); delete state.settings.lebar_foto; localStorage.removeItem('ppdb_chat_dibaca');
   document.querySelectorAll('#filter-search,#filter-jalur,#filter-status,#filter-bayar,#pg-dari,#pg-sampai,#pg-pilih,#pg-jenis,#pg-cari').forEach(e => e.value = '');
 };
 })();
@@ -3314,8 +3302,44 @@ const milik = n => staf() ? !!n.from : !n.from;
 const isi = sid => state.parentNotes.filter(n => n.studentId === sid);
 const baru = sid => { const d = simpan('ppdb_chat_dibaca'); return isi(sid).filter(n => !milik(n) && !d.includes(n.id)).length; };
 const lencana = n => n ? `<span class="rounded-full bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5">${n}</span>` : '';
+// Lampiran chat (gambar & file)
+const lebarChat = {}, dimuat = new Set();
+const berkas = n => {
+  const f = n.file; if (!f) return '';
+  const d = String(f.data || ''), nama = esc(f.nama);
+  if (!d.startsWith('data:')) return `<div class="text-[11px] opacity-70">📎 ${nama} (memuat...)</div>`;
+  const unduh = `<a href="${esc(d)}" download="${nama}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 underline break-all"><span class="material-symbols-outlined text-[18px]">download</span>${nama}</a>`;
+  if (!/^data:image\//.test(d)) return `<div class="mb-1">${unduh}</div>`;
+  const w = lebarChat[n.id] || 180;
+  return `<div class="mb-1"><div class="overflow-auto"><img src="${esc(d)}" alt="${nama}" class="rounded-app-sm" style="width:${w}px;max-width:none"></div><input type="range" min="100" max="720" step="10" value="${w}" onclick="event.stopPropagation()" oninput="chUkuran(this,'${esc(n.id)}')" class="w-28 accent-primary"><div>${unduh}</div></div>`;
+};
+window.chUkuran = (el, id) => { lebarChat[id] = Number(el.value); el.parentElement.querySelector('img').style.width = el.value + 'px'; };
+const muatLampiran = () => isi(buka).filter(n => String(n.file?.data).startsWith('drive:') && !dimuat.has(n.id)).forEach(async n => {
+  if (!window.muatBerkas) return;
+  dimuat.add(n.id);
+  await window.muatBerkas(n);
+  if (String(n.file.data).startsWith('data:')) gambar(true); else dimuat.delete(n.id);
+});
+const lampir = () => [['upload_file', 'Sisipkan file / gambar', ''], ['photo_camera', 'Kamera', 'accept="image/*" capture="environment"']].map(([i, t, a]) => `<label title="${t}" aria-label="${t}" class="text-primary p-1 cursor-pointer"><span class="material-symbols-outlined text-[22px]">${i}</span><input type="file" ${a} class="hidden" onchange="chBerkas(event)"></label>`).join('');
+window.chBerkas = async e => {
+  const f = e.target.files?.[0], tujuan = buka; e.target.value = ''; if (!f || !tujuan) return;
+  try {
+    let nama = f.name, data;
+    if (/^image\/(jpe?g|png|webp|bmp)$/.test(f.type)) { data = await compressImageToMax2MB(f); nama = nama.replace(/\.\w+$/, '') + '.jpg'; }
+    else {
+      if (f.size > DOC_MAX_BYTES) return showToast('Ukuran file maksimal 2MB.', 'error');
+      data = await new Promise((ok, gagal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = gagal; r.readAsDataURL(f); });
+    }
+    if (buka !== tujuan) return;
+    const t = kotak.querySelector('textarea').value.trim();
+    pos(t || nama, { nama, data });
+    pilih.clear(); saveState(); kosongkan(); gambar(true);
+  } catch (x) { showToast('Gagal memproses file.', 'error'); }
+};
 function gambar(bawah) {
   if (!kotak?.isConnected) return;
+  // Ikon di baris "Kirim Catatan" disembunyikan saat percakapan siswa dibuka
+  if (kotak.closest('#x-note')) kotak.previousElementSibling.querySelectorAll('button').forEach(b => b.classList.toggle('hidden', !!buka));
   const fokus = document.activeElement?.id === 'ch-cari';
   const draf = kotak.querySelector('textarea')?.value || '', y = kotak.querySelector('.ch-isi')?.scrollTop || 0;
   if (!buka) {
@@ -3329,13 +3353,14 @@ function gambar(bawah) {
   const s = state.students.find(x => x.id === buka);
   const alat = ik('select_all','text-indigo-600','Pilih semua',"chAksi('semua')") + ik('content_copy','text-sky-600','Smart salin',"chAksi('salin')") + ik('content_paste','text-amber-600','Smart tempel',"chAksi('tempel')") + ik('edit','text-violet-600','Edit',"chAksi('edit')") + ik('forward_to_inbox','text-emerald-600','Kirim ulang',"chAksi('ulang')") + ik('delete','text-rose-600','Hapus',"chAksi('hapus')");
   kotak.innerHTML = `<div class="flex flex-wrap items-center gap-1"><b class="text-xs flex-1">${esc(staf() ? s?.nama : 'Panitia PPDB')}${pilih.size ? ` · ${pilih.size} dipilih` : ''}</b>${alat}</div>
-  <div class="ch-isi space-y-1.5 overflow-y-auto rounded-app-sm bg-surface-alt p-3" style="max-height:20rem">${isi(buka).map(n => `<div class="flex ${milik(n) ? 'justify-end' : 'justify-start'}"><div onclick="chPilih('${esc(n.id)}')" class="cursor-pointer rounded-2xl px-3 py-1.5 text-xs max-w-[80%] whitespace-pre-line ${milik(n) ? 'bg-primary text-white' : 'bg-surface border border-line'} ${pilih.has(n.id) ? 'ring-4 ring-amber-400' : ''}">${esc(n.text)}<div class="text-[10px] opacity-70 text-right">${esc(n.date)}</div></div></div>`).join('') || '<div class="text-xs text-ink-muted">Belum ada pesan.</div>'}</div>
-  <div class="flex items-end gap-2">${ik('arrow_back','text-ink-muted','Kembali',"chBuka('')")}<textarea rows="2" class="app-input flex-1 text-xs" placeholder="${ubah ? 'Ubah pesan...' : 'Tulis pesan...'}"></textarea><button type="button" class="btn-primary px-3 py-2 text-xs" onclick="chKirim()">${ubah ? 'Simpan' : staf() ? 'Kirim Catatan' : 'Kirim'}</button></div>`;
+  <div class="ch-isi space-y-1.5 overflow-y-auto rounded-app-sm bg-surface-alt p-3" style="max-height:20rem">${isi(buka).map(n => `<div class="flex ${milik(n) ? 'justify-end' : 'justify-start'}"><div onclick="chPilih('${esc(n.id)}')" class="cursor-pointer rounded-2xl px-3 py-1.5 text-xs max-w-[80%] whitespace-pre-line ${milik(n) ? 'bg-primary text-white' : 'bg-surface border border-line'} ${pilih.has(n.id) ? 'ring-4 ring-amber-400' : ''}">${berkas(n)}${n.file && n.text === n.file.nama ? '' : esc(n.text)}<div class="text-[10px] opacity-70 text-right">${esc(n.date)}</div></div></div>`).join('') || '<div class="text-xs text-ink-muted">Belum ada pesan.</div>'}</div>
+  <div class="flex items-end gap-2">${ik('arrow_back','text-ink-muted','Kembali',"chBuka('')")}<textarea rows="2" class="app-input flex-1 min-w-0 text-xs" placeholder="${ubah ? 'Ubah pesan...' : 'Tulis pesan...'}"></textarea>${ubah ? '' : lampir()}<button type="button" class="btn-primary px-3 py-2 text-xs" onclick="chKirim()">${ubah ? 'Simpan' : staf() ? 'Kirim Catatan' : 'Kirim'}</button></div>`;
   kotak.querySelector('textarea').value = draf;
   const b = kotak.querySelector('.ch-isi'); b.scrollTop = bawah ? b.scrollHeight : y;
+  muatLampiran();
 }
 const kosongkan = () => { const t = kotak.querySelector('textarea'); if (t) t.value = ''; };
-const pos = t => state.parentNotes.push({ id:uid('N-'), studentId:buka, text:t, date:new Date().toLocaleString('id-ID'), ...(staf() ? { from:'Panitia' } : {}) });
+const pos = (t, file) => state.parentNotes.push({ ...(file ? { file:{ ...file } } : {}), id:uid('N-'), studentId:buka, text:t, date:new Date().toLocaleString('id-ID'), ...(staf() ? { from:'Panitia' } : {}) });
 window.chBuka = id => { const t = id && kotak.closest('#x-note') && state.students.find(x => x.id === id); if (t?.chat_sembunyi) { t.chat_sembunyi = ''; saveState(); } if (kotak.querySelector('textarea')) kosongkan(); buka = id || null; ubah = null; pilih.clear(); gambar(true); };
 window.chPilih = id => { pilih.has(id) ? pilih.delete(id) : pilih.add(id); gambar(); };
 window.chKirim = () => {
@@ -3363,7 +3388,7 @@ window.chAksi = async a => {
       if (dipilih.length !== 1 || !milik(dipilih[0])) return showToast('Pilih satu pesan milik Anda.', 'info');
       ubah = dipilih[0].id; pilih.clear(); gambar(); const t = kotak.querySelector('textarea'); t.value = dipilih[0].text; return t.focus();
     }
-    if (a === 'ulang') { dipilih.forEach(n => pos(n.text)); saveState(); }
+    if (a === 'ulang') { dipilih.forEach(n => pos(n.text, n.file)); saveState(); }
     if (a === 'hapus') { if (!confirm('Hapus pesan terpilih?')) return; state.parentNotes = state.parentNotes.filter(n => !pilih.has(n.id)); saveState(); }
   }
   pilih.clear(); gambar(a === 'ulang');
@@ -3375,6 +3400,14 @@ const chatForm = () => {
   if (!staf() || !$('x-note')) return;
   $('x-note').innerHTML = `<div class="flex flex-wrap items-center gap-1"><b class="text-sm flex-1">Kirim Catatan</b>${ik('select_all','text-indigo-600','Pilih semua',"chMassal('semua')") + ik('delete','text-amber-600','Hapus yang dipilih',"chMassal('pilih')") + ik('delete_forever','text-rose-600','Hapus semua',"chMassal('habis')") + ik('person_remove','text-slate-500','Hapus nama yang dipilih dari daftar chat',"chSembunyi()")}</div><div class="space-y-2"></div>`;
   pasang($('x-note').lastElementChild, $('f-id').value || null);
+};
+
+// ----- Backup: lampiran chat & foto ikut terbawa -----
+const backupAsli = window.backupJSON;
+window.backupJSON = async () => {
+  showToast('Menyiapkan backup...', 'info');
+  try { await window.siapkanBackup?.(); } catch (e) { showToast('Sebagian file belum terunduh dari server.', 'error'); }
+  backupAsli();
 };
 
 // ----- Status pendaftaran -----
