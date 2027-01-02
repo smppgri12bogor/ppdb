@@ -2046,9 +2046,12 @@
           <tr><td style="padding:10px 5px; font-size:15px;"><b>Sejumlah Uang</b></td><td style="font-size:15px; background:#f3f4f6; padding:8px;"><b>${formatRp(p.amount)}</b></td></tr>
         </table>
         <div style="display:flex; justify-content:space-between; margin-top:40px; text-align:center;">
-          <div style="width:200px;"><div>Penyetor,</div><div style="height:60px;"></div><div><b>${s.nama || '________'}</b></div></div>
-          <div style="width:220px;"><div>${st.kota}, ${p.date}</div><div>Panitia / Kasir PPDB,</div><div style="height:60px;">${st.ttd ? `<img src="${st.ttd}" style="height:55px; object-fit:contain;" />` : ''}</div><div><b>${st.panitia}</b></div></div>
-        </div>`;
+          
+
+          <div style="display:flex; justify-content:flex-end; margin-top:40px; text-align:center;">
+          <div style="width:220px;"><div>${st.kota}, ${p.date}</div><div>Panitia PPDB,</div><div style="height:60px;">${st.ttd ? `<img src="${st.ttd}" style="height:55px; object-fit:contain;" />` : ''}</div><div><b>${st.panitia}</b></div>`;
+
+
       setTimeout(() => { window.print(); document.body.className = ''; }, 150);
     }
 
@@ -2515,7 +2518,7 @@ const siswa = [['Nama', s.nama], [lblNo(), noCetak(s)], ['NISN', s.nisn || '-'],
   ${tSiswa}
   ${tBiaya}
   <p>Apabila terdapat sisa tagihan, mohon dapat diselesaikan sesuai ketentuan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
-  <div style="margin:28px 0 0 auto;width:230px;text-align:center">${esc(st.kota)}, ${tgl}<br>Ketua / Panitia PPDB,<div style="height:65px">${st.ttd ? `<img src="${st.ttd}" style="height:60px">` : ''}</div><b><u>${esc(st.panitia)}</u></b></div></div></div>`;
+  <div style="margin:28px 0 0 auto;width:230px;text-align:center">${esc(st.kota)}, ${tgl}<br>Panitia PPDB,<div style="height:65px">${st.ttd ? `<img src="${st.ttd}" style="height:60px">` : ''}</div><b><u>${esc(st.panitia)}</u></b></div>`;
   if (kumpul) return kumpul.push(isiSurat);
   $('print-area').innerHTML = isiSurat;
   document.body.appendChild($('print-area'));
@@ -2951,7 +2954,7 @@ window.pgCetak = ukuran => {
   const r = saring(), st = state.settings, m = jumlah(r, 'Pendapatan'), k = jumlah(r, 'Pengeluaran'), kecil = ukuran === '80mm';
   const periode = boleh('peng_filter') && ($('pg-dari').value || $('pg-sampai').value) ? `${$('pg-dari').value || 'awal'} s/d ${$('pg-sampai').value || 'sekarang'}` : 'Semua tanggal';
   const isi = kecil ? r.map(x => `<table style="width:100%;border-collapse:collapse"><tr style="break-inside:avoid">${sel(`${esc(x.tgl)} - ${x.jenis}<br>${esc(x.item)}: ${esc(x.ket || '-')}`)}${sel(rp(x.nom), 'td', 'align="right" width="38%"')}</tr></table>`).join('') + `<table style="width:100%;border-collapse:collapse;font-weight:bold;margin-top:6px">${total(r).map(([t, v]) => `<tr>${sel(t)}${sel(rp(v), 'td', 'align="right"')}</tr>`).join('')}</table>`
-    : rincian(r, r) + `<div style="margin:24px 0 0 auto;width:230px;text-align:center;break-inside:avoid">${esc(st.kota)}, ${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}<br>Ketua / Panitia PPDB,<br><br><br><b><u>${esc(st.panitia)}</u></b></div>`;
+    : rincian(r, r) + `<div style="margin:24px 0 0 auto;width:230px;text-align:center;break-inside:avoid">${esc(st.kota)}, ${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}<br>Panitia PPDB,<br><br><br><b><u>${esc(st.panitia)}</u></b></div>`;
   document.body.appendChild($('print-area'));
   $('print-area').innerHTML = `<div style="color:#000;font-size:${kecil ? 10 : 12}px"><div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px"><b>${esc(st.nama_sekolah)}</b><br>${esc(st.alamat)}</div><h3 style="text-align:center">LAPORAN PENDAPATAN DAN PENGELUARAN<br><small>Periode: ${esc(periode)}</small></h3>${isi}</div>`;
   document.body.className = 'print-a4';
