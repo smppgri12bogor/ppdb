@@ -2506,7 +2506,10 @@ const siswa = [['Nama', s.nama], [lblNo(), noCetak(s)], ['NISN', s.nisn || '-'],
   ${tSiswa}
   ${tBiaya}
   <p>Apabila terdapat sisa tagihan, mohon dapat diselesaikan sesuai ketentuan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
-  <div style="margin-top:auto;padding-top:20px;break-inside:avoid">${ttdBendahara(tgl)}</div></div></div>`;
+  <div style="margin-top:10px;padding-top:20px;break-inside:avoid">${ttdBendahara(tgl)}</div></div></div>`;
+
+
+
   if (kumpul) return kumpul.push(isiSurat);
   $('print-area').innerHTML = isiSurat;
   document.body.appendChild($('print-area'));
