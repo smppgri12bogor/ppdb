@@ -2001,7 +2001,9 @@
         ${tabelCetak('BUKTI PEMBAYARAN', [['No. Kwitansi', p.id], ['Tanggal', p.date], ['Siswa', s.nama || '-'], [lblNo(), noCetak(s)], ['Item', `${p.item} ${p.labelCicilan ? `(${p.labelCicilan})` : ''}`], ['Metode', p.method], ['Bayar', formatRp(p.amount), true]], true)}
         ${tabelCetak('RINGKASAN', [['Total Tagihan', formatRp(total), true], ['Total Terbayar', formatRp(paid), true], ['Sisa Tagihan', formatRp(sisa), true]], true)}
         <div style="text-align:center; font-size:10px; border-top:1px dashed #000; padding-top:6px;">
-          <div>Kode Verifikasi: #${p.id.slice(-3)}${(s.nik||'000').slice(-4)}</div>
+         
+         <!-- <div>Kode Verifikasi: #${p.id.slice(-3)}${(s.nik||'000').slice(-4)}</div> -->
+         
           <div style="margin-top:4px; white-space:pre-line;">${st.footer_struk}</div>
         </div>
         ${ttdBendahara(p.date.split('-').reverse().join('-'), true)}`;
