@@ -3515,7 +3515,14 @@ window.cetakLengkap = (id, tanpaKepsek) => {
   const foto = s.docs?.foto3x4 ? `<img src="${s.docs.foto3x4}" style="width:100%;height:100%;object-fit:cover">` : 'Pas Foto<br>3 x 4';
   const ttd = (atas, nama, gambar, bawah) => `<div style="width:200px">${atas}<div style="height:42px">${gambar ? `<img src="${gambar}" style="height:40px;margin:auto">` : ''}</div><b><u>${esc(nama)}</u></b>${bawah || ''}</div>`;
   document.body.appendChild($('print-area'));
-  $('print-area').innerHTML = `<div id="lembar" style="color:#000;font:9.5px/1.35 Arial,sans-serif"><div id="kopnya">${kop}</div><div id="badan" style="padding:0 8mm"><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;text-align:center"><b style="font-size:13px">FORMULIR PENDAFTARAN PESERTA DIDIK BARU</b><br>${esc(c.kegiatan)}<br>${lblNo()}: <b>${esc(noCetak(s))}</b></div><div style="width:22mm;height:29mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden">${foto}</div></div>${isi}<div style="display:flex;justify-content:space-between;text-align:center;margin-top:10px;break-inside:avoid">${tanpaKepsek ? '<div></div>' : ttd('Mengetahui,<br>Kepala Sekolah', c.kepsek, c.ttd, '<br>NIP. ' + esc(c.nip_kepsek))}${ttd(esc(c.kota) + ', ' + esc(s.tanggal_daftar) + '<br>Panitia PPDB,', c.panitia)}</div></div></div>`;
+  $('print-area').innerHTML = `<div id="lembar" style="color:#000;font:9.5px/1.35 Arial,sans-serif"><div id="kopnya">${kop}</div><div id="badan" style="padding:0 8mm"><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;text-align:center"><b style="font-size:13px">FORMULIR PENDAFTARAN PESERTA DIDIK BARU</b><br>${esc(c.kegiatan)}<br>${lblNo()}: <b>${esc(noCetak(s))}</b></div><div style="width:22mm;height:29mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden">${foto}</div></div>${isi}
+  
+
+
+<div style="display:flex;justify-content:flex-end;text-align:center;margin-top:10px;break-inside:avoid">${ttd(esc(c.kota) + ', ' + esc(s.tanggal_daftar) + '<br>Panitia PPDB,', c.panitia)}</div>`;
+
+
+
   document.body.className = 'print-a4';
   document.head.insertAdjacentHTML('beforeend', '<style id="css-lengkap">@media print{@page{size:A4 portrait;margin:0}html,body{margin:0!important;padding:0!important;min-height:0!important;height:auto!important}body>*:not(#print-area){display:none!important}body.print-a4 #print-area{position:static!important;width:210mm!important;margin:0!important;padding:0!important}}</style>');
   setTimeout(() => {
