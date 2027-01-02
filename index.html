@@ -843,6 +843,7 @@
               <div><label class="text-xs font-semibold text-ink-muted block mb-1">Kota Tanda Tangan</label><input id="s-kota" class="app-input" /></div>
               <div><label class="text-xs font-semibold text-ink-muted block mb-1">Nama Kepala Sekolah</label><input id="s-kepsek" class="app-input" /></div>
               <div><label class="text-xs font-semibold text-ink-muted block mb-1">NIP Kepala Sekolah</label><input id="s-nip_kepsek" class="app-input" /></div>
+              <div><label class="text-xs font-semibold text-ink-muted block mb-1">Nomor WA Kepala Sekolah</label><input id="s-wa_kepsek" class="app-input" inputmode="tel" placeholder="08xxxxxxxxxx" /></div>
               <div><label class="text-xs font-semibold text-ink-muted block mb-1">Ketua / Panitia PPDB</label><input id="s-panitia" class="app-input" /></div>
               <div class="sm:col-span-3"><label class="text-xs font-semibold text-ink-muted block mb-1">Footer Struk Thermal 80mm</label><input id="s-footer_struk" class="app-input" /></div>
               <div class="sm:col-span-3"><label class="text-xs font-semibold text-ink-muted block mb-1">URL Google Apps Script (/exec)</label><input id="s-gas_url" class="app-input font-mono text-xs" /></div>
@@ -2350,14 +2351,14 @@ function ttdBendahara(tgl, kecil) {
     }
 
     function renderSettingsPage() {
-      ['nama_sekolah','npsn','jenjang','alamat','kode_pos','telepon','email','website','kegiatan','tahun_ajaran','kota','kepsek','nip_kepsek','panitia','bendahara_ppdb','bendahara','footer_struk','gas_url'].forEach(k => {
+      ['nama_sekolah','npsn','jenjang','alamat','kode_pos','telepon','email','website','kegiatan','tahun_ajaran','kota','kepsek','nip_kepsek','wa_kepsek','panitia','bendahara_ppdb','bendahara','footer_struk','gas_url'].forEach(k => {
         const el = document.getElementById('s-' + k); if (el) el.value = state.settings[k] || '';
       });
       renderThemePresetButtons(); renderImagePreviews(); renderFeeItems();
     }
 
     function saveSettingsForm() {
-      ['nama_sekolah','npsn','jenjang','alamat','kode_pos','telepon','email','website','kegiatan','tahun_ajaran','kota','kepsek','nip_kepsek','panitia','bendahara_ppdb','bendahara','footer_struk','gas_url'].forEach(k => {
+      ['nama_sekolah','npsn','jenjang','alamat','kode_pos','telepon','email','website','kegiatan','tahun_ajaran','kota','kepsek','nip_kepsek','wa_kepsek','panitia','bendahara_ppdb','bendahara','footer_struk','gas_url'].forEach(k => {
         const el = document.getElementById('s-' + k); if (el) state.settings[k] = el.value.trim();
       });
       saveState(); applyThemeSettings(); showToast('Pengaturan sekolah berhasil disimpan!');
@@ -2605,6 +2606,7 @@ async function muatFoto() {
   for (const s of state.students) { if (!ready) return; await foto(s, 'students|' + s.id); }
   saveState();
 }
+window.muatUmum = a => foto(a, 'announcements|' + a.id);
 window.muatBerkas = n => foto(n.file, 'parentNotes|' + n.id);
 // Sebelum backup: pastikan semua foto & lampiran di Drive sudah terunduh
 window.siapkanBackup = async () => {
@@ -2612,6 +2614,7 @@ window.siapkanBackup = async () => {
   await foto(state.settings, 'settings|settings');
   for (const s of state.students) await foto(s, 'students|' + s.id);
   for (const n of state.parentNotes) if (n.file) await window.muatBerkas(n);
+  for (const a of state.announcements || []) await window.muatUmum(a);
 };
 async function tarik(code) {
   ready = false;
@@ -2620,12 +2623,18 @@ async function tarik(code) {
   kode = code;
   tamu = !r.akun;
   const d = r.data, staf = !!r.akun, awal = staf && r.kosong;
+  const umLokal = state.announcements || [];
   ['students','payments','accounts','parentNotes','expenses','tokens','announcements'].forEach(k => { if (d[k] && !(awal && !d[k].length)) state[k] = d[k]; });
   if (!awal) state.parentDocs = Object.fromEntries((d.parentDocs || []).map(x => [x.id, x]));
   if (d.settings[0]) { const { id, ...s } = d.settings[0]; state.settings = { ...state.settings, ...s }; }
   state.students.forEach(s => s.docs = s.docs || {});
   state.diterima = r.diterima; state.total = r.total; state.verif = r.verif;
+  // Pertama kali: pengumuman yang baru ada di perangkat ini ikut dikirim ke Spreadsheet
+  const pindah = staf && d.announcements && !d.announcements.length && umLokal.length && !localStorage.getItem('ppdb_um_pindah');
+  if (pindah) state.announcements = umLokal;
   base = awal ? {} : peta();
+  if (pindah) umLokal.forEach(a => delete base['announcements|' + a.id]);
+  if (staf && d.announcements) localStorage.setItem('ppdb_um_pindah', '1');
   
   ready = true; applyThemeSettings(); saveState(); muatFoto();
   return r;
@@ -2876,7 +2885,7 @@ $('page-pengaturan').insertAdjacentHTML('beforebegin', `<section id="page-pengel
 <div id="pg-ringkas" class="grid sm:grid-cols-3 gap-3"></div>
 <div class="app-card p-4 space-y-2"><h3 class="font-display font-bold">Catatan Pengeluaran</h3><input type="hidden" id="pg-id"><div class="grid sm:grid-cols-3 gap-2">${inp('pg-tgl','date','')}${inp('pg-nom','number','Nominal')}${inp('pg-cat','text','Catatan')}</div>${btn('Simpan Pengeluaran','pgSimpan()','btn-primary')}</div>
 <div class="app-card p-4 space-y-3"><div id="pg-filter" class="grid sm:grid-cols-3 gap-2"><label class="text-xs">Dari tanggal${inp('pg-dari','date','')}</label><label class="text-xs">Sampai tanggal${inp('pg-sampai','date','')}</label><label class="text-xs">Item<select id="pg-pilih" class="app-input text-xs"></select></label></div>
-<div class="flex flex-wrap gap-2">${btn('Cetak 80mm',"pgCetak('80mm')")}${btn('Cetak A4',"pgCetak('A4')")}${btn('ToExcel','pgExcel()','btn-primary')}<span id="pg-hapus">${btn('Hapus Semua','pgHapusSemua()','btn-outline')}</span></div>
+<div class="flex flex-wrap gap-2">${btn('Cetak 80mm',"pgCetak('80mm')")}${btn('Cetak A4',"pgCetak('A4')")}${btn('ToExcel','pgExcel()','btn-primary')}<button type="button" title="Kirim WhatsApp ke Kepala Sekolah" aria-label="Kirim WhatsApp ke Kepala Sekolah" class="btn-soft px-3 py-2 text-xs text-emerald-600" onclick="pgWa()"><span class="material-symbols-outlined text-[18px]">chat</span></button><span id="pg-hapus">${btn('Hapus Semua','pgHapusSemua()','btn-outline')}</span></div>
 <div class="grid sm:grid-cols-3 gap-2">${inp('pg-cari','search','Cari item, catatan, tanggal...')}<select id="pg-jenis" class="app-input text-xs"><option value="">Semua Jenis</option><option>Pendapatan</option><option>Pengeluaran</option></select><select id="pg-urut" class="app-input text-xs"><option value="input">Terakhir diinput</option><option value="baru">Tanggal terbaru</option><option value="lama">Tanggal terlama</option><option value="besar">Nominal terbesar</option><option value="kecil">Nominal terkecil</option></select></div><div id="pg-tabel" class="overflow-x-auto"></div><div id="pg-nav" class="flex items-center justify-center gap-3 text-xs"></div></div></section>`);
 let hal = 1, urutKol = null;
 window.pgKolom = k => { urutKol = { k, n: urutKol?.k === k ? -urutKol.n : 1 }; hal = 1; pgIsi(); };
@@ -2930,6 +2939,16 @@ window.pgEdit = id => { const e = state.expenses.find(x => x.id === id); $('pg-i
 window.pgHapus = id => { if (!boleh('peng_aksi') || !confirm('Hapus pengeluaran ini?')) return; state.expenses = state.expenses.filter(x => x.id !== id); saveState(); pgIsi(); };
 window.pgHapusSemua = () => { if (!boleh('peng_aksi') || !confirm('Hapus SEMUA catatan pengeluaran? Pendapatan tidak ikut terhapus.')) return; state.expenses = []; saveState(); pgIsi(); };
 window.pgExcel = () => { const r = saring(), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Tanggal','Jenis','Item','Catatan','Nominal'], ...r.map(x => [x.tgl, x.jenis, x.item, x.ket, x.nom]), ...total(r).map(([t, v]) => ['', '', '', t, v])]), 'Keuangan'); XLSX.writeFile(wb, `Keuangan_${todayISO()}.xlsx`); };
+window.pgWa = () => {
+  const r = saring(), st = state.settings, maks = 50;
+  if (!r.length) return showToast('Tidak ada transaksi untuk dikirim.', 'info');
+  const periode = boleh('peng_filter') && ($('pg-dari').value || $('pg-sampai').value) ? `${$('pg-dari').value || 'awal'} s/d ${$('pg-sampai').value || 'sekarang'}` : 'Semua tanggal';
+  kirimWA(st.wa_kepsek, [`*${st.nama_sekolah}*`, st.alamat, '', '*LAPORAN PENDAPATAN DAN PENGELUARAN*', `Periode: ${periode}`, '',
+    `Yth. Bapak/Ibu Kepala Sekolah${st.kepsek ? ` (${st.kepsek})` : ''},`, 'Dengan hormat, berikut kami sampaikan laporan keuangan:', '',
+    ...r.slice(0, maks).map((x, i) => `${i + 1}. ${x.tgl} - ${x.jenis}\n   ${x.item}: ${x.ket || '-'}\n   ${rp(x.nom)}`),
+    ...(r.length > maks ? [`(... ${r.length - maks} transaksi lainnya sudah termasuk dalam total)`] : []), '',
+    ...total(r).map(([t, v]) => `*${t}: ${rp(v)}*`), '', 'Demikian laporan ini kami sampaikan. Terima kasih.', '', 'Hormat kami,', st.panitia || 'Panitia PPDB'], 'Nomor WA Kepala Sekolah belum diisi di Pengaturan Lengkap.');
+};
 window.pgCetak = ukuran => {
   const r = saring(), st = state.settings, m = jumlah(r, 'Pendapatan'), k = jumlah(r, 'Pengeluaran'), kecil = ukuran === '80mm';
   const periode = boleh('peng_filter') && ($('pg-dari').value || $('pg-sampai').value) ? `${$('pg-dari').value || 'awal'} s/d ${$('pg-sampai').value || 'sekarang'}` : 'Semua tanggal';
@@ -2951,7 +2970,7 @@ window.hapusSemuaPendaftar = async () => {
 };
 
 // 5. Izin Akses
-wrap('renderSettingsPage', () => Object.entries({ form_foto:'Upload Foto Dokumen: hanya Super Admin & Panitia', token_tabel:'Halaman Token: tabel hanya Super Admin', rekap_keu:'Sembunyikan Rekap Keuangan PPDB dari Panitia', daftar_hapus:'Data Pendaftar: tombol Hapus hanya Super Admin', pend_aksi:'Pendapatan: Edit, Hapus & Hapus Semua hanya Super Admin', peng_tanggal:'Pengeluaran: ubah tanggal maju/mundur hanya Super Admin', peng_aksi:'Pengeluaran: Edit, Hapus & Hapus Semua hanya Super Admin', peng_filter:'Pengeluaran: tanggal & rentang hanya Super Admin' }).forEach(([k, t]) => $('izin-card').insertAdjacentHTML('beforeend', `<label class="flex justify-between items-center gap-3 text-xs">${t}<select class="app-input text-xs" style="width:auto" onchange="setIzin('${k}', this.value)"><option value="1">Aktif</option><option value="0" ${(state.settings.izin || {})[k] === false ? 'selected' : ''}>Tidak Aktif</option></select></label>`)));
+wrap('renderSettingsPage', () => Object.entries({ form_foto:'Upload Foto Dokumen: hanya Super Admin & Panitia', chat_lampiran:'Portal Orang Tua: tampilkan ikon Sisipkan &amp; Kamera', token_tabel:'Halaman Token: tabel hanya Super Admin', rekap_keu:'Sembunyikan Rekap Keuangan PPDB dari Panitia', daftar_hapus:'Data Pendaftar: tombol Hapus hanya Super Admin', pend_aksi:'Pendapatan: Edit, Hapus & Hapus Semua hanya Super Admin', peng_tanggal:'Pengeluaran: ubah tanggal maju/mundur hanya Super Admin', peng_aksi:'Pengeluaran: Edit, Hapus & Hapus Semua hanya Super Admin', peng_filter:'Pengeluaran: tanggal & rentang hanya Super Admin' }).forEach(([k, t]) => $('izin-card').insertAdjacentHTML('beforeend', `<label class="flex justify-between items-center gap-3 text-xs">${t}<select class="app-input text-xs" style="width:auto" onchange="setIzin('${k}', this.value)"><option value="1">Aktif</option><option value="0" ${(state.settings.izin || {})[k] === false ? 'selected' : ''}>Tidak Aktif</option></select></label>`)));
 })();
 </script>
 <style>.dark input[type="date"]{color-scheme:dark} input[type="date"]:not(:disabled){cursor:pointer}</style>
@@ -3320,7 +3339,7 @@ const muatLampiran = () => isi(buka).filter(n => String(n.file?.data).startsWith
   await window.muatBerkas(n);
   if (String(n.file.data).startsWith('data:')) gambar(true); else dimuat.delete(n.id);
 });
-const lampir = () => [['upload_file', 'Sisipkan file / gambar', ''], ['photo_camera', 'Kamera', 'accept="image/*" capture="environment"']].map(([i, t, a]) => `<label title="${t}" aria-label="${t}" class="text-primary p-1 cursor-pointer"><span class="material-symbols-outlined text-[22px]">${i}</span><input type="file" ${a} class="hidden" onchange="chBerkas(event)"></label>`).join('');
+const lampir = () => activeSession?.role === 'orang_tua' && state.settings.izin?.chat_lampiran === false ? '' : [['upload_file', 'Sisipkan file / gambar', ''], ['photo_camera', 'Kamera', 'accept="image/*" capture="environment"']].map(([i, t, a]) => `<label title="${t}" aria-label="${t}" class="text-primary p-1 cursor-pointer"><span class="material-symbols-outlined text-[22px]">${i}</span><input type="file" ${a} class="hidden" onchange="chBerkas(event)"></label>`).join('');
 window.chBerkas = async e => {
   const f = e.target.files?.[0], tujuan = buka; e.target.value = ''; if (!f || !tujuan) return;
   try {
@@ -3440,7 +3459,27 @@ window.cetakDiterima = id => {
 
 // ----- Portal Orang Tua -----
 const terbit = () => (state.announcements || []).filter(a => a.terbit).sort((a, b) => b.terbit - a.terbit);
-const lembar = a => `<div class="text-[10px] text-ink-muted">${esc(tglID(a.tanggal))}</div><b class="block text-sm">${esc(a.judul)}</b><div class="text-xs whitespace-pre-line">${esc(a.isi)}</div>`;
+const dimintaUm = new Set();
+const pasangGambarUm = () => setTimeout(() => terbitSemua().filter(a => String(a.gambar).startsWith('drive:') && !dimintaUm.has(a.id)).forEach(async a => {
+  if (!window.muatUmum) return;
+  dimintaUm.add(a.id); await window.muatUmum(a);
+  if (!String(a.gambar).startsWith('data:')) return dimintaUm.delete(a.id);
+  document.querySelectorAll('img[data-um]').forEach(i => { if (i.dataset.um === a.id) i.src = a.gambar; });
+  if (!$('page-pengumuman').classList.contains('hidden')) umIsi();
+}));
+const terbitSemua = () => state.announcements || [];
+const gambarUm = (a, gaya) => { if (!a.gambar) return ''; pasangGambarUm(); const d = String(a.gambar); return `<img data-um="${esc(a.id)}" ${d.startsWith('data:image/') ? `src="${esc(d)}"` : ''} alt="Gambar pengumuman" class="rounded-app-sm my-2" style="width:${Number(a.lebar) || 360}px;${gaya}">`; };
+const kontrolUm = x => {
+  const pilihFile = (ikon, judul, kamera) => `<label title="${judul}" aria-label="${judul}" class="text-primary p-1 cursor-pointer"><span class="material-symbols-outlined text-[22px]">${ikon}</span><input type="file" accept="image/*" ${kamera} class="hidden" onchange="umGambar(event,'${x.id}')"></label>`;
+  return `<div class="flex flex-wrap items-center gap-2">${pilihFile('add_photo_alternate', 'Tambah Gambar', '')}${pilihFile('photo_camera', 'Kamera', 'capture="environment"')}${x.gambar ? `${ik('delete','text-rose-600','Hapus gambar',`umHapusGambar('${x.id}')`)}<input type="range" min="120" max="720" step="10" value="${Number(x.lebar) || 360}" class="w-28 accent-primary" oninput="this.closest('td').querySelector('img').style.width=this.value+'px'" onchange="umUbah('${x.id}','lebar',this.value)">` : ''}</div>${x.gambar ? `<div class="overflow-auto" style="max-width:24rem">${gambarUm(x, 'max-width:none')}</div>` : ''}`;
+};
+window.umGambar = async (e, id) => {
+  const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+  try { const d = await compressImageToMax2MB(f); const a = semua().find(x => x.id === id); if (!a) return; a.gambar = d; saveState(); umIsi(); showToast('Gambar ditambahkan.'); }
+  catch (x) { showToast('Gagal memproses gambar.', 'error'); }
+};
+window.umHapusGambar = id => { const a = semua().find(x => x.id === id); delete a.gambar; delete a.lebar; dimintaUm.delete(id); saveState(); umIsi(); };
+const lembar = a => `<div class="text-[10px] text-ink-muted">${esc(tglID(a.tanggal))}</div><b class="block text-sm">${esc(a.judul)}</b><div class="text-xs whitespace-pre-line">${esc(a.isi)}</div>${gambarUm(a, 'max-width:100%')}`;
 function popup() {
   if (role() !== 'orang_tua' || $('x-pop') || $('page-ortu').classList.contains('hidden')) return;
   const sid = activeSession.studentId, s = state.students.find(x => x.id === sid);
@@ -3490,7 +3529,7 @@ window.umIsi = () => {
   const l = semua().filter(x => `${x.tanggal} ${x.judul} ${x.isi}`.toLowerCase().includes(q)).sort((x, y) => a * String(x[k] || '').localeCompare(String(y[k] || '')));
   const kepala = (k, t) => `<th class="p-2 cursor-pointer" onclick="umUrut('${k}')">${t} ↕</th>`;
   const kolom = (x, k, el) => el === 'textarea' ? `<textarea rows="2" class="app-input text-xs" onchange="umUbah('${x.id}','${k}',this.value)">${esc(x[k])}</textarea>` : `<input type="${el}" class="app-input text-xs" value="${esc(x[k])}" onchange="umUbah('${x.id}','${k}',this.value)">`;
-  $('um-t').innerHTML = `<tr><th class="p-2"><input type="checkbox" onclick="document.querySelectorAll('.um-cek').forEach(c => c.checked = this.checked)"></th><th class="p-2">No</th>${kepala('tanggal','Tanggal')}${kepala('judul','Judul')}${kepala('isi','Isi Pengumuman')}${kepala('terbit','Status')}<th class="p-2">Aksi</th></tr>` + l.map((x, i) => `<tr class="border-t border-line align-top"><td class="p-2"><input type="checkbox" class="um-cek" value="${x.id}"></td><td class="p-2">${i + 1}</td><td class="p-1">${kolom(x, 'tanggal', 'date')}</td><td class="p-1">${kolom(x, 'judul', 'text')}</td><td class="p-1" style="width:40%">${kolom(x, 'isi', 'textarea')}</td><td class="p-2 font-bold ${x.terbit ? 'text-emerald-600' : 'text-amber-600'}">${x.terbit ? 'Dibagikan' : 'Draf'}</td><td class="p-1 whitespace-nowrap">${ik('campaign','text-emerald-600','Bagikan',`umBagi('${x.id}')`)}${ik('delete','text-rose-600','Hapus',`umHapus(false,'${x.id}')`)}</td></tr>`).join('');
+  $('um-t').innerHTML = `<tr><th class="p-2"><input type="checkbox" onclick="document.querySelectorAll('.um-cek').forEach(c => c.checked = this.checked)"></th><th class="p-2">No</th>${kepala('tanggal','Tanggal')}${kepala('judul','Judul')}${kepala('isi','Isi Pengumuman')}${kepala('terbit','Status')}<th class="p-2">Aksi</th></tr>` + l.map((x, i) => `<tr class="border-t border-line align-top"><td class="p-2"><input type="checkbox" class="um-cek" value="${x.id}"></td><td class="p-2">${i + 1}</td><td class="p-1">${kolom(x, 'tanggal', 'date')}</td><td class="p-1">${kolom(x, 'judul', 'text')}</td><td class="p-1" style="width:40%">${kolom(x, 'isi', 'textarea')}${kontrolUm(x)}</td><td class="p-2 font-bold ${x.terbit ? 'text-emerald-600' : 'text-amber-600'}">${x.terbit ? 'Dibagikan' : 'Draf'}</td><td class="p-1 whitespace-nowrap">${ik('campaign','text-emerald-600','Bagikan',`umBagi('${x.id}')`)}${ik('delete','text-rose-600','Hapus',`umHapus(false,'${x.id}')`)}</td></tr>`).join('');
 };
 const ids = () => [...document.querySelectorAll('.um-cek:checked')].map(c => c.value);
 window.umUrut = k => { urut = [k, urut[0] === k ? -urut[1] : 1]; umIsi(); };
@@ -3692,6 +3731,57 @@ if (window.XLSX) ['aoa_to_sheet', 'json_to_sheet'].forEach(f => {
   XLSX.utils[f] = (data, ...x) => asli(data.map(r => Array.isArray(r) ? r.map(sel) : Object.fromEntries(Object.entries(r).map(([k, v]) => [k, sel(v)]))), ...x);
 });
 if (window.XLSX) { const tulis = XLSX.writeFile; XLSX.writeFile = (wb, nama, ...x) => tulis(wb, format(nama), ...x); }
+})();
+</script>
+<script>
+// ===== Kirim WhatsApp resmi: bukti pembayaran & rincian =====
+(() => {
+window.kirimWA = (hp, baris, kosong = 'Nomor HP / WA belum diisi.') => {
+  const no = String(hp || '').replace(/\D/g, '').replace(/^0/, '62').replace(/^8/, '628');
+  if (no.length < 9) return showToast(kosong, 'error');
+  window.open(`https://wa.me/${no}?text=` + encodeURIComponent(baris.join('\n')), '_blank');
+};
+const kop = st => [`*${st.nama_sekolah}*`, st.alamat, `Telp: ${st.telepon}`, ''];
+const salam = s => ['Kepada Yth.', `Orang Tua/Wali *${s.nama}*`, 'di Tempat', ''];
+const ringkas = id => { const t = getTotalTagihan(), p = getStudentPaid(id); return [`Total Tagihan: ${formatRp(t)}`, `Total Terbayar: ${formatRp(p)}`, `*Sisa Tagihan: ${formatRp(Math.max(0, t - p))}*`]; };
+const ttd = st => ['', 'Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.', '', 'Hormat kami,', st.bendahara_ppdb || 'Bendahara PPDB'];
+window.waBukti = pid => {
+  const p = state.payments.find(x => x.id === pid), s = state.students.find(x => x.id === p?.studentId), st = state.settings;
+  if (!s) return;
+  kirimWA(s.hp, [...kop(st), '*BUKTI PEMBAYARAN*', '', ...salam(s), 'Dengan hormat, pembayaran berikut telah kami terima:', '',
+    `No. Kwitansi: ${p.id}`, `Tanggal: ${p.date}`, `Siswa: ${s.nama}`, `${lblNo()}: ${noCetak(s)}`, `Item: ${p.item}${p.labelCicilan ? ` (${p.labelCicilan})` : ''}`, `Metode: ${p.method}`, `*Bayar: ${formatRp(p.amount)}*`, '',
+    '*RINGKASAN*', ...ringkas(s.id), '', st.footer_struk || '', ...ttd(st)]);
+};
+window.waBulk = (sid, dari, sampai) => {
+  const s = state.students.find(x => x.id === sid), st = state.settings;
+  const items = state.payments.filter(p => p.studentId === sid && p.date >= dari && p.date <= sampai);
+  if (!s || !items.length) return showToast('Tidak ada transaksi pada tanggal yang dipilih.', 'info');
+  kirimWA(s.hp, [...kop(st), '*BUKTI PEMBAYARAN*', '', ...salam(s), `Periode: ${dari === sampai ? dari : dari + ' s/d ' + sampai}`, `${lblNo()}: ${noCetak(s)}`, '', '*RINCIAN TRANSAKSI*',
+    ...items.map((p, i) => `${i + 1}. ${p.item} (${p.labelCicilan || 'Bayar'})\n   ${p.date} - ${p.method}: ${formatRp(p.amount)}`), '',
+    '*RINGKASAN*', `Total Periode Ini: ${formatRp(items.reduce((a, b) => a + Number(b.amount || 0), 0))}`, ...ringkas(sid), '', st.footer_struk || '', ...ttd(st)]);
+};
+// Rekapitulasi: isi pesan sama dengan surat "Cetak Rincian"
+window.rpWa = id => {
+  const s = state.students.find(x => x.id === id), st = state.settings; if (!s) return;
+  kirimWA(s.hp, [...kop(st), '*SURAT PEMBERITAHUAN RINCIAN PEMBAYARAN*', '', ...salam(s),
+    `Dengan hormat, bersama pesan ini kami sampaikan rincian pembayaran ${st.kegiatan} untuk peserta didik berikut:`, '',
+    `Nama: ${s.nama}`, `${lblNo()}: ${noCetak(s)}`, `NISN: ${s.nisn || '-'}`, `Asal Sekolah: ${s.asal_sekolah || '-'}`, '',
+    ...(st.fees || []).map((f, i) => { const p = getItemPaid(id, f.name); return `${i + 1}. *${f.name}* (${p >= f.amount ? 'Lunas' : p ? 'Cicilan' : 'Belum Bayar'})\n   Tagihan: ${formatRp(f.amount)}\n   Dibayar: ${formatRp(p)}\n   Sisa: ${formatRp(Math.max(0, f.amount - p))}`; }), '',
+    ...ringkas(id), '', 'Apabila terdapat sisa tagihan, mohon dapat diselesaikan sesuai ketentuan.', ...ttd(st)]);
+};
+// Ikon WhatsApp di samping kiri ikon Cetak 80mm
+const pasang = () => document.querySelectorAll('#page-pembayaran button[onclick^="printThermal80"]').forEach(b => {
+  if (b.previousElementSibling?.dataset.wa) return;
+  const w = document.createElement('button');
+  w.type = 'button'; w.dataset.wa = '1'; w.title = 'Kirim WhatsApp'; w.setAttribute('aria-label', 'Kirim WhatsApp');
+  w.className = 'p-1.5 rounded-app-sm text-emerald-600 hover:bg-surface-alt';
+  w.innerHTML = '<span class="material-symbols-outlined text-[16px]">chat</span>';
+  const aksi = b.getAttribute('onclick').replace('printThermal80Bulk(', 'waBulk(').replace('printThermal80(', 'waBukti(');
+  w.setAttribute('onclick', aksi);
+  b.before(w);
+});
+new MutationObserver(pasang).observe(document.getElementById('page-pembayaran'), { childList:true, subtree:true });
+pasang();
 })();
 </script>
 </body>
